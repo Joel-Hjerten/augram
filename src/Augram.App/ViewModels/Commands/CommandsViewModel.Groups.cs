@@ -5,7 +5,7 @@ using Augram.Core.Mapping;
 
 namespace Augram.App.ViewModels.Commands;
 
-/// <summary>The app group half of <see cref="CommandsViewModel"/> (F5, F5a; the Apps tab's sections): the app group form for a new group, rename, delete with confirmation (its hold remaps and their commands go with it), and duplicate (Joel, 2026-11-14: the group again under a free name, its commands and hold remaps with it, without an executable); the selected group's form lives in <see cref="SectionPanel"/>. The store refuses renaming or deleting the Global group, whose tab lists only its categories.</summary>
+/// <summary>The app group half of <see cref="CommandsViewModel"/> (F5, F5a; the Apps tab's sections): the app group form for a new group, rename, delete with confirmation (its hold remaps and their commands go with it), and duplicate (Joel, 2026-11-14: the group again under a free name, its commands and hold remaps with it, inactive); the selected group's form lives in <see cref="SectionPanel"/>. The store refuses renaming or deleting the Global group, whose tab lists only its categories.</summary>
 public sealed partial class CommandsViewModel
 {
     private async Task NewGroupAsync()
@@ -29,8 +29,8 @@ public sealed partial class CommandsViewModel
 
     /// <summary>
     /// A second group with the same commands, categories and hold remaps (<see cref="AppGroup.Duplicated"/>: fresh ids, the
-    /// executable names and paths cleared so two groups never target the same app), named free among the groups ("Chrome (2)"),
-    /// one undo step, selected so its form shows for the user to set the app and rename it. Its commands are copies: not on the
+    /// matcher as it is, the copy inactive so it never fires beside the original), named free among the groups ("Chrome (2)"),
+    /// one undo step, selected so its form shows for the user to set the app, rename it and turn it on. Its commands are copies: not on the
     /// Exclusions lists the originals' Also in or Not in name.
     /// </summary>
     private void DuplicateGroup(SectionItem section)
@@ -45,7 +45,7 @@ public sealed partial class CommandsViewModel
             Select(id, null);
             ProjectSelection();
             var what = stored.Commands.Count == 1 ? "its command" : $"its {stored.Commands.Count} commands";
-            Message = $"Duplicated '{group.Name}' as '{stored.Name}' with {what}. Set the app it is for in its form.";
+            Message = $"Duplicated '{group.Name}' as '{stored.Name}' with {what}. It is off until you turn it on.";
         });
     }
 

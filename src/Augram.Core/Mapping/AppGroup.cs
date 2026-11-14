@@ -155,9 +155,9 @@ public sealed record AppGroup(
     /// <summary>
     /// A copy of this app group as a second group (Joel, 2026-11-14: the same set of commands kept for another app, say Chrome's
     /// for Firefox): <paramref name="id"/> and <paramref name="name"/> as given, fresh ids for every command, category and hold
-    /// remap (ids are unique across the document), the commands following their category and hold remap to the new ids, and
-    /// the matcher without its executable names and paths on either platform, so two groups never target the same app: the
-    /// user sets the copy's executable. Its titles and classes stay. Not for Global, which has no second.
+    /// remap (ids are unique across the document), the commands following their category and hold remap to the new ids, the
+    /// matcher as it is, and the copy inactive (Joel, same day: a true duplicate, switched off so it never fires beside the
+    /// original; the user turns it on once it is for its own app). Not for Global, which has no second.
     /// </summary>
     public AppGroup Duplicated(GroupId id, string name)
     {
@@ -178,7 +178,7 @@ public sealed record AppGroup(
         {
             Id = id,
             Name = name,
-            Matcher = Matcher is null ? null : Matcher with { WindowsProcessNames = [], MacProcessNames = [], ProcessPath = null, MacProcessPath = null },
+            IsActive = false,
             Commands = commands,
             Categories = Categories.Select(category => category with { Id = categories[category.Id] }).ToArray(),
             HoldRemaps = HoldRemaps.Select(holdRemap => holdRemap with { Id = holdRemaps[holdRemap.Id] }).ToArray(),

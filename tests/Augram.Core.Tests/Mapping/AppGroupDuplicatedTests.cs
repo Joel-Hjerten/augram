@@ -5,11 +5,11 @@ using Xunit;
 
 namespace Augram.Core.Tests.Mapping;
 
-/// <summary>A duplicated app group (Joel, 2026-11-14): fresh ids throughout, the commands following their category and hold remap, the executable cleared.</summary>
+/// <summary>A duplicated app group (Joel, 2026-11-14): fresh ids throughout, the commands following their category and hold remap, the matcher kept, the copy inactive.</summary>
 public sealed class AppGroupDuplicatedTests
 {
     [Fact]
-    public void DuplicatedTakesCommandsCategoriesAndHoldRemapsWithFreshIds_AndClearsTheExecutable()
+    public void DuplicatedTakesCommandsCategoriesAndHoldRemapsWithFreshIds_KeepsTheMatcher_AndStartsInactive()
     {
         var category = new CommandCategory(CategoryId.New(), "Tabs");
         var space = HoldRemap.For(KeyCode.Space);
@@ -34,13 +34,9 @@ public sealed class AppGroupDuplicatedTests
 
         Assert.NotEqual(group.Id, copy.Id);
         Assert.Equal("Chrome (2)", copy.Name);
-        Assert.True(copy is { IsActive: true, SuppressGlobals: true });
+        Assert.True(copy is { IsActive: false, SuppressGlobals: true });
         Assert.Equal(group.UseOn, copy.UseOn);
-        Assert.Empty(copy.Matcher!.WindowsProcessNames);
-        Assert.Empty(copy.Matcher.MacProcessNames);
-        Assert.Null(copy.Matcher.ProcessPath);
-        Assert.Null(copy.Matcher.MacProcessPath);
-        Assert.Equal(("Chrome", true), (copy.Matcher.Title, copy.Matcher.TitleIsRegex));
+        Assert.Same(matcher, copy.Matcher);
 
         var newCategory = Assert.Single(copy.Categories);
         var newSpace = Assert.Single(copy.HoldRemaps);
@@ -51,7 +47,7 @@ public sealed class AppGroupDuplicatedTests
         Assert.DoesNotContain(copy.Commands, command => group.Commands.Any(original => original.Id == command.Id));
         Assert.Equal(newCategory.Id, copy.Commands[0].CategoryId);
         Assert.Equal(newSpace.Id, copy.Commands[1].HoldRemapId);
-        Assert.Equal(group, group.Duplicated(group.Id, group.Name) with { Matcher = matcher, Commands = group.Commands, Categories = group.Categories, HoldRemaps = group.HoldRemaps });
+        Assert.Equal(group, group.Duplicated(group.Id, group.Name) with { IsActive = true, Commands = group.Commands, Categories = group.Categories, HoldRemaps = group.HoldRemaps });
     }
 
     [Fact]

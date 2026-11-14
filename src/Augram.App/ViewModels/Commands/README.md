@@ -23,7 +23,7 @@ Which file holds an intent:
 | Intent (`CommandTreeAction`) | Partial | Store call |
 |---|---|---|
 | Select, ToggleExpanded, ToggleOtherPlatforms | `CommandsViewModel.cs`, `.Projection` | none (UI state); the projection rebuilds sections (`CommandSections`, the one place that cuts the mapping into sections) |
-| Duplicate of an app group (Joel, 2026-11-14) | `.Groups` | `AddGroup` of `AppGroup.Duplicated` (fresh ids, no executable) under a free name ("Chrome (2)"), selected so the form shows; Ctrl+D or the group's menu |
+| Duplicate of an app group (Joel, 2026-11-14) | `.Groups` | `AddGroup` of `AppGroup.Duplicated` (fresh ids, the matcher kept, inactive) under a free name ("Chrome (2)"), selected so the form shows; Ctrl+D or the group's menu |
 | NewSection, Rename/Delete/ToggleActive of a section | `.Sections` → `.Groups`, `.Categories`, `.HoldRemaps` | `AddGroup`/`UpdateGroup`/`RemoveGroup`; a category is an `UpdateGroup` of its group; `UpdateHoldRemap`/`RemoveHoldRemap`. Deleting asks first (`StoreViewModel.DeleteAsync`). |
 | NewCommand, Rename/Delete/ToggleActive of a command, Copy, Paste, SetCategory | `.Commands` | `AddCommand`, `UpdateCommand`, `RemoveCommand`; Paste names through `FreeNames`/`NameScope` and carries the category with `CategoryRules.Carried` |
 | NewHoldRemap, Copy of a hold remap | `.HoldRemaps` | `UpdateGroup` (the hold remap and its commands as one step) |

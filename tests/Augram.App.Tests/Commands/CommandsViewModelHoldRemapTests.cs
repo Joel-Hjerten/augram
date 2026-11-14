@@ -243,9 +243,9 @@ public sealed class CommandsViewModelHoldRemapTests
         Assert.Equal("Orbit (2)", store.FindCommand(copy.Id)!.Value.Command.Name);
     }
 
-    /// <summary>Duplicate on an app group (Joel, 2026-11-14): a second group with the commands and hold remaps, no executable, one undo step.</summary>
+    /// <summary>Duplicate on an app group (Joel, 2026-11-14): a second group with the commands, hold remaps and matcher, inactive, one undo step.</summary>
     [AvaloniaFact]
-    public void DuplicateAGroupTakesItsCommandsAndHoldRemaps_WithoutAnExecutable_InOneUndoStep()
+    public void DuplicateAGroupTakesItsCommandsAndHoldRemaps_Inactive_InOneUndoStep()
     {
         var (vm, store, _) = CreateBlender();
         Assert.True(CommandTreeMenu.Allows(CommandTreeAction.Duplicate, Section(vm, "Blender"), null));
@@ -256,14 +256,16 @@ public sealed class CommandsViewModelHoldRemapTests
 
         var copy = Group(store, "Blender (2)");
         Assert.NotEqual(Blender(store).Id, copy.Id);
-        Assert.Empty(copy.Matcher!.WindowsProcessNames);
+        Assert.Equal(["blender.exe"], copy.Matcher!.WindowsProcessNames);
+        Assert.False(copy.IsActive);
+        Assert.False(Section(vm, "Blender (2)").IsActive);
         Assert.Equal(["Grab", "Orbit", "Pan", "Undo", "Zoom both"], copy.Commands.Select(command => command.Name));
         var space = Assert.Single(copy.HoldRemaps);
         Assert.NotEqual(Space(store).Id, space.Id);
         Assert.Equal(4, copy.Commands.Count(command => command.HoldRemapId == space.Id));
         Assert.Equal(["Blender", "Space", "Blender (2)", "Space", "Chrome"], Names(vm));
         Assert.Equal(SectionId.ForGroup(copy.Id), vm.SelectedSectionId);
-        Assert.Equal("Duplicated 'Blender' as 'Blender (2)' with its 5 commands. Set the app it is for in its form.", vm.Message);
+        Assert.Equal("Duplicated 'Blender' as 'Blender (2)' with its 5 commands. It is off until you turn it on.", vm.Message);
 
         vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Undo));
         Assert.Equal(["Blender", "Space", "Chrome"], Names(vm));
