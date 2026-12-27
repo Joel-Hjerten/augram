@@ -842,9 +842,12 @@
                                   ToolTip.Tip="Then swipe on the gamepad's touchpad, or press the buttons together: what is held and what fires are filled in." />
                         </WrapPanel>
                       </DockPanel>
-                      <TextBlock Classes="bench-note"
-                                 Text="{TemplateBinding WiredNote}"
-                                 IsVisible="{TemplateBinding WiredNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      <!-- Under the Then choice it is about, in the row mark's colour and the fields' size: as a small grey note it was missed (Joel, 2026-12-27). -->
+                      <DockPanel HorizontalSpacing="{StaticResource Space.M}"
+                                 IsVisible="{TemplateBinding WiredNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock DockPanel.Dock="Left" Classes="bench-label bench-label-column wrap-label" Text="" />
+                        <TextBlock Classes="wired-tag" Text="{TemplateBinding WiredNote}" TextWrapping="Wrap" />
+                      </DockPanel>
                       <TextBlock Classes="bench-note"
                                  Text="{TemplateBinding GamepadStatus}"
                                  IsVisible="{TemplateBinding GamepadStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -1691,7 +1694,7 @@
   <Style Selector="TextBlock.bench-note, TextBlock.bench-error">
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
-  <!-- "(wired only)" after a command's name: a condition on it, so the warning colour, not the name's (Joel, 2026-12-27). -->
+  <!-- "(wired only)" after a command's name, and the header's sentence on it: a condition on the command, so the warning colour, not the name's (Joel, 2026-12-27). -->
   <Style Selector="TextBlock.wired-tag">
     <Setter Property="Foreground" Value="{DynamicResource Text.Warn}" />
   </Style>
