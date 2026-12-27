@@ -118,10 +118,11 @@ public static class MappingImport
     }
 
     /// <summary>
-    /// The name among the command's siblings (an imported command is always ordinary, so the group's ordinary commands, not
-    /// those under a hold remap: <see cref="CommandNames"/>) or the trigger in the group.
+    /// The name among the group's ordinary commands (an imported command is always ordinary), whatever their category, or the
+    /// trigger in the group: wider than the names' own scope (<see cref="CommandNames"/>), so importing the same file again still
+    /// recognises a command that has since been moved to another category.
     /// </summary>
     private static bool IsTaken(Command command, List<Command> commands)
-        => CommandNames.SiblingNames(commands, command.HoldRemapId).Contains(command.Name, MappingRules.NameComparer)
+        => commands.Any(other => CommandNames.AreSiblings(command, other) && MappingRules.NameComparer.Equals(other.Name, command.Name))
             || commands.Any(other => command.Trigger.Overlaps(other.Trigger));
 }

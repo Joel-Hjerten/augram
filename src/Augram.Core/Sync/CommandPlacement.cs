@@ -7,7 +7,7 @@ namespace Augram.Core.Sync;
 /// <summary>
 /// The command part of <see cref="SyncDocumentBuilder"/>: puts every merged command into its group (Global
 /// when the group is gone), clears references the merge left dangling (a gesture, a category, a hold remap), then makes
-/// names unique within each parent (a hold remap, or the group's ordinary commands: <see cref="CommandNames"/>) and binds each
+/// names unique within each parent (a hold remap, a Global category, or an app group's ordinary commands: <see cref="CommandNames"/>) and binds each
 /// trigger once per group (A7; an input once per hold remap), the commands already here first.
 /// Every change is a <see cref="SyncRepair"/>.
 /// </summary>
@@ -99,8 +99,8 @@ internal sealed class CommandPlacement
     }
 
     /// <summary>
-    /// Names unique among each command's siblings (its parent's commands, <see cref="CommandNames"/>: a hold remap's, or the
-    /// group's ordinary ones) and each trigger bound once among them (A7), the commands already here first.
+    /// Names unique within each command's parent (<see cref="CommandNames"/>: a hold remap, a Global category, or an app group's
+    /// ordinary commands) and each trigger bound once among its siblings (A7), the commands already here first.
     /// </summary>
     private List<Command> Unique(GroupId groupId, List<(Command Command, SyncItemKey Key, bool Incoming)> entries)
     {
@@ -112,7 +112,7 @@ internal sealed class CommandPlacement
         {
             var command = original;
             var where = CommandNames.Where(_groupNames[groupId], HoldRemapName(groupId, command));
-            var name = SyncDocumentBuilder.Claimed(new NameScope(CommandNames.SiblingNames(result, command.HoldRemapId)), command.Name, key, "command", where, _repairs);
+            var name = SyncDocumentBuilder.Claimed(new NameScope(CommandNames.SiblingNames(group, result, command.HoldRemapId, command.CategoryId)), command.Name, key, "command", where, _repairs);
             if (name != command.Name)
             {
                 command = command with { Name = name };

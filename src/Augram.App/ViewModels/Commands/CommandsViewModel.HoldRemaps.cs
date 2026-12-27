@@ -88,7 +88,7 @@ public sealed partial class CommandsViewModel
         var commands = new List<Command>(copy.Commands.Count);
         foreach (var command in copy.Commands)
         {
-            var name = NameScope.Free(command.Name, CommandNames.SiblingNames([.. group.Commands, .. commands], holdRemap.Id));
+            var name = NameScope.Free(command.Name, CommandNames.SiblingNames(group, [.. group.Commands, .. commands], holdRemap.Id, category: null));
             commands.Add(command with { Id = CommandId.New(), Name = name, HoldRemapId = holdRemap.Id, CategoryId = null });
         }
 

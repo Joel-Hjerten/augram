@@ -1,6 +1,6 @@
 # Plan 0016: a Gamepad trigger: DualSense swipes and button combinations fire commands
 
-Status: **BUILDING (2026-12-27, PC session).** Origin: Joel, 2026-12-27: "we need to add gamepad as a new kind of input to trigger commands. And I usually want to use swipes on the trackpad… In some instances, I prefer to use a combination of, say, select or start key, maybe with a directional button or another face button." The case it is for: Alt+Tab in and out of a game (Trails of Cold Steel III, DS5 wired, Steam Input on) without the mouse. Augram's own Alt+Tab already works in that game; only the pad's input was missing. Nothing goes through Steam.
+Status: **BUILT as 0.24.0 (2026-12-27, PC session); Joel's first swipes work in the game the same day, the rest of the check is pending.** Origin: Joel, 2026-12-27: "we need to add gamepad as a new kind of input to trigger commands. And I usually want to use swipes on the trackpad… In some instances, I prefer to use a combination of, say, select or start key, maybe with a directional button or another face button." The case it is for: Alt+Tab in and out of a game (Trails of Cold Steel III, DS5 wired, Steam Input on) without the mouse. Augram's own Alt+Tab already works in that game; only the pad's input was missing. Nothing goes through Steam.
 
 Joel asked whether the pad should be a trigger kind of its own or a second trigger on an existing command. Recommended and taken: a kind of its own, and one command per device.
 
@@ -19,7 +19,7 @@ A read-only, shared read of the wired DS5 (`VID_054C&PID_0CE6&MI_03`) from an or
 7. **Record:** press the combination or swipe, and the trigger is filled in. A combination is taken at the first release, so holding Create and then pressing D-pad left gives both. Nothing fires while recording.
 8. **Names:** stored by position (South, East, West, North, Create, Options, Home…) so another make of pad can use the same commands, shown with the DualSense's names (Cross, Circle, Square, Triangle, PS).
 9. **Platforms:** the trigger is stored and shown on both. macOS has no reader yet, so there it fires nothing.
-10. **Files:** config schema 11, sync format 19: a build before this one refuses a file with a Gamepad trigger. The Mac's sync pauses ("uses a newer Augram") until it has this version too.
+10. **Files:** config schema 11, sync format 19: a build before this one refuses a file with a Gamepad trigger. The Mac's sync pauses ("uses a newer Augram") until it has this version too. (0.24.1 raised the sync format to 20: a Global command's name is unique within its category, so the pad's Alt + Tab need not be "Alt + Tab (2)".)
 11. **Not in this plan:** Bluetooth (the touchpad is in another report, 0x31, and the pad must first be asked for it), turning the pad off, other pads, several pads at once (the first one found is read), the Edge's back buttons, auto-fire, sticks and trigger pressure, holding a Remap while a pad button is down, drawn gestures on the touchpad.
 
 ## Steps

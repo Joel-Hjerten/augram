@@ -9,8 +9,8 @@ using static Augram.Core.Tests.Mapping.Support.MappingFixtures;
 namespace Augram.Core.Tests.Mapping;
 
 /// <summary>
-/// Command names are unique within their parent (Joel, 2026-10-10): the hold remap a command sits under, or its group's
-/// ordinary commands (<see cref="CommandNames"/>, run by <see cref="MappingRules"/>); and how a command is named for the user.
+/// Command names are unique within their parent (Joel, 2026-10-10): the hold remap a command sits under, its category
+/// on Global (Joel, 2026-12-27), or an app group's ordinary commands (<see cref="CommandNames"/>, run by <see cref="MappingRules"/>); and how a command is named for the user.
 /// </summary>
 public sealed class CommandNamesTests
 {
@@ -83,10 +83,12 @@ public sealed class CommandNamesTests
         var orbit = Remap(space, "Orbit", HoldInput.Of(MouseButton.Left), Middle);
         var commands = new[] { orbit, Remap(space, "Pan", HoldInput.Of(MouseButton.Right), Middle), Remap(s, "Scale", HoldInput.Of(MouseButton.Left), Middle), NewCommand("Close", Up) };
 
-        Assert.Equal(["Orbit", "Pan"], CommandNames.SiblingNames(commands, space.Id));
-        Assert.Equal(["Scale"], CommandNames.SiblingNames(commands, s.Id));
-        Assert.Equal(["Close"], CommandNames.SiblingNames(commands, null));
-        Assert.Empty(CommandNames.SiblingNames(commands, HoldRemapId.New()));
+        var group = BlenderWith([space, s], commands);
+
+        Assert.Equal(["Orbit", "Pan"], CommandNames.SiblingNames(group, commands, space.Id, null));
+        Assert.Equal(["Scale"], CommandNames.SiblingNames(group, commands, s.Id, null));
+        Assert.Equal(["Close"], CommandNames.SiblingNames(group, commands, null, null));
+        Assert.Empty(CommandNames.SiblingNames(group, commands, HoldRemapId.New(), null));
         Assert.True(CommandNames.AreSiblings(orbit, commands[1]));
         Assert.False(CommandNames.AreSiblings(orbit, commands[2]));
         Assert.False(CommandNames.AreSiblings(orbit, commands[3]));
@@ -132,6 +134,47 @@ public sealed class CommandNamesTests
         Assert.Equal("Global › Minimize", CommandNames.Label(global, global.Commands.Single(command => command.Name == "Minimize")));
         Assert.Equal("Global › Media › Mute", CommandNames.Label(global, global.Commands.Single(command => command.Name == "Mute")));
     }
+
+    /// <summary>Joel, 2026-12-27: the mouse's and the gamepad's "Alt + Tab". Triggers still clash across categories (A7).</summary>
+    [Fact]
+    public void OnGlobalANameIsUniqueInItsCategory_ATriggerInTheWholeGroup()
+    {
+        var keys = new CommandCategory(CategoryId.New(), "Keys");
+        var games = new CommandCategory(CategoryId.New(), "Games");
+        AppGroup Global(params Command[] commands) => NewGlobal(commands) with { Categories = [keys, games] };
+
+        var valid = MappingRules.ValidDocument(Of(Global(NewCommand("Alt + Tab", Up).In(keys), NewCommand("Alt + Tab", Down).In(games)))).Global;
+        var name = Assert.Throws<MappingValidationException>(() => MappingRules.ValidDocument(Of(Global(NewCommand("Alt + Tab", Up).In(games), NewCommand("alt + tab", Down).In(games)))));
+        var trigger = Assert.Throws<MappingValidationException>(() => MappingRules.ValidDocument(Of(Global(NewCommand("Alt + Tab", Up).In(keys), NewCommand("Alt + Tab", Up).In(games)))));
+
+        Assert.Equal(["Global › Games › Alt + Tab", "Global › Keys › Alt + Tab"], valid.Commands.Select(command => CommandNames.Label(valid, command)).Order(StringComparer.Ordinal));
+        Assert.Equal("A command named 'Alt + Tab' already exists in 'Games' in 'Global'.", name.Message);
+        Assert.StartsWith("'Alt + Tab' in 'Global' already uses ", trigger.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void InAnAppGroupANameIsUniqueWhateverItsCategory_ItsLabelNamesNone()
+    {
+        var general = new CommandCategory(CategoryId.New(), "General");
+
+        var refused = Refused(BlenderWith([], NewCommand("Orbit", Up).In(general), NewCommand("Orbit", Down)) with { Categories = [general] });
+
+        Assert.Equal("A command named 'Orbit' already exists in 'Blender'.", refused.Message);
+    }
+
+    [Fact]
+    public void AGlobalCommandWhoseCategoryIsGoneTakesAFreeNameInUncategorized()
+    {
+        var stays = NewCommand("Mute", Up);
+        var homeless = NewCommand("Mute", Down) with { CategoryId = CategoryId.New() };
+        var uncategorized = new CommandCategory(CategoryRules.UncategorizedId, CategoryRules.UncategorizedName);
+
+        var global = MappingRules.ValidDocument(Of(NewGlobal(homeless, stays.In(uncategorized)) with { Categories = [uncategorized] })).Global;
+
+        Assert.Equal(("Mute", "Mute (2)"), (global.FindCommand(stays.Id)!.Name, global.FindCommand(homeless.Id)!.Name));
+    }
+
+    private static MappingDocument Of(AppGroup global) => new([global], []);
 
     private static AppGroup BlenderWith(HoldRemap[] holdRemaps, params Command[] commands) => NewGroup("Blender", null, commands) with { HoldRemaps = holdRemaps };
 

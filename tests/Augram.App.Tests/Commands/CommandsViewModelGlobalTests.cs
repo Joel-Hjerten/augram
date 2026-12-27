@@ -50,6 +50,33 @@ public sealed class CommandsViewModelGlobalTests
         Assert.Equal("no commands", Section(vm, "Uncategorized").CountText);
     }
 
+    /// <summary>
+    /// Joel, 2026-12-27: a name is unique within its category on Global, so a copy keeps it in another one; a command that lands
+    /// where the name is taken (a paste, the Category dropdown, its category deleted) gets " (2)".
+    /// </summary>
+    [AvaloniaFact]
+    public void ANameIsTakenWithinItsCategoryOnly_AndACommandLandingOnItGetsANumber()
+    {
+        var (vm, store, _, _) = Create(CommandsScope.Global, new FakeConfirmPresenter());
+        string[] InSection(string name) => [.. Section(vm, name).Commands.Select(command => command.Name)];
+        vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Copy, Section(vm, "Media"), Item(vm, "Volume up")));
+
+        vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Paste, Section(vm, "Window")));
+        Assert.Equal(["Close window", "Minimize", "Volume up"], InSection("Window"));
+        vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Paste, Section(vm, "Window")));
+        Assert.Equal(["Close window", "Minimize", "Volume up", "Volume up (2)"], InSection("Window"));
+
+        var inMedia = Section(vm, "Media").Commands.Single();
+        vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.SetCategory, command: inMedia, category: inMedia.Categories.Single(choice => choice.Name == "Window")));
+        Assert.Equal(["Close window", "Minimize", "Volume up", "Volume up (2)", "Volume up (3)"], InSection("Window"));
+        Assert.Equal("Moved 'Volume up' as 'Volume up (3)': the name is taken there.", vm.Message);
+
+        vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Paste, Section(vm, "Uncategorized")));
+        vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Delete, Section(vm, "Window")));
+        Assert.Equal(7, InSection("Uncategorized").Length);
+        Assert.Equal(7, InSection("Uncategorized").Distinct().Count());
+    }
+
     [AvaloniaFact]
     public void NewCategoryAddsANumberedSectionSelectsItAndAsksTheTreeToRenameIt()
     {
@@ -97,7 +124,7 @@ public sealed class CommandsViewModelGlobalTests
 
         Assert.Equal(["Misc", "Sound", "Uncategorized", "Window"], Names(vm));
         Assert.NotEqual(CategoryRules.UncategorizedId, Category(store, "Uncategorized").Id);
-        Assert.Equal(["Three steps (2)"], Section(vm, "Uncategorized").Commands.Select(command => command.Name));
+        Assert.Equal(["Three steps"], Section(vm, "Uncategorized").Commands.Select(command => command.Name));
         Assert.Equal(Section(vm, "Uncategorized").Id, vm.SelectedSectionId);
     }
 
@@ -205,8 +232,8 @@ public sealed class CommandsViewModelGlobalTests
         vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Copy, Section(vm, "Uncategorized"), Item(vm, "Three steps")));
         vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Paste, Section(vm, "Window")));
 
-        var pasted = Find(store, "Three steps (2)");
-        Assert.Equal(Category(store, "Window").Id, pasted.CategoryId);
+        // Another category: the copy keeps the name (Joel, 2026-12-27).
+        var pasted = store.Global.Commands.Single(command => command.Name == "Three steps" && command.CategoryId == Category(store, "Window").Id);
         Assert.Equal(pasted.Id, vm.SelectedCommandId);
         Assert.Equal(Section(vm, "Window").Id, vm.SelectedSectionId);
         Assert.True(Section(vm, "Window").IsExpanded);
@@ -224,7 +251,7 @@ public sealed class CommandsViewModelGlobalTests
         vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Select, Section(vm, "Uncategorized")));
         vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.NewCommand));
 
-        Assert.Equal(CategoryRules.UncategorizedId, Find(store, "New command 2").CategoryId);
+        Assert.Equal(["New command 1", "Three steps"], Section(vm, "Uncategorized").Commands.Select(command => command.Name));
         Assert.Equal(Section(vm, "Uncategorized").Id, vm.SelectedSectionId);
         Assert.True(Section(vm, "Uncategorized").IsExpanded);
 
@@ -233,8 +260,8 @@ public sealed class CommandsViewModelGlobalTests
         vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Select));
         vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Paste));
 
-        Assert.Equal(CategoryRules.UncategorizedId, Find(store, "Three steps (3)").CategoryId);
-        Assert.Equal(Find(store, "Three steps (3)").Id, vm.SelectedCommandId);
+        Assert.Equal(CategoryRules.UncategorizedId, Find(store, "Three steps (2)").CategoryId);
+        Assert.Equal(Find(store, "Three steps (2)").Id, vm.SelectedCommandId);
         Assert.Equal(Section(vm, "Uncategorized").Id, vm.SelectedSectionId);
         Assert.True(Section(vm, "Uncategorized").IsExpanded);
     }

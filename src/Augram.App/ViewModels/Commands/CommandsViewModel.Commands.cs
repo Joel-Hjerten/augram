@@ -35,7 +35,7 @@ public sealed partial class CommandsViewModel
 
         var group = _store.RequireGroup(section.GroupId);
         Expand(section);
-        var name = FreeNames.Next("New command", CommandNames.SiblingNames(group.Commands, section.HoldRemapId), MappingRules.NameComparer);
+        var name = FreeNames.Next("New command", CommandNames.SiblingNames(group, group.Commands, section.HoldRemapId, section.CategoryId), MappingRules.NameComparer);
         var command = new Command(CommandId.New(), name, Trigger.None, IsActive: true, Steps: [], CategoryId: section.CategoryId) { HoldRemapId = section.HoldRemapId };
         var stored = _store.AddCommand(group.Id, command);
         Select(section, stored.Id);
@@ -51,7 +51,7 @@ public sealed partial class CommandsViewModel
 
     /// <summary>
     /// A copy with a fresh id and a name free among the commands of the parent it lands in (<see cref="CommandNames"/>: a hold
-    /// remap's, or the group's ordinary commands); when the group already uses the trigger (A7) it is pasted unbound rather than
+    /// remap, a Global category, or an app group's ordinary commands); when the group already uses the trigger (A7) it is pasted unbound rather than
     /// refused. Into a hold remap (plan 0002) it lands under it, keeping an input but no other trigger; elsewhere it lands an
     /// ordinary command, without the input it had under a hold remap. A copied hold remap pastes into the target's group.
     /// </summary>
@@ -79,8 +79,9 @@ public sealed partial class CommandsViewModel
         }
 
         var group = _store.RequireGroup(section.GroupId);
-        var name = NameScope.Free(source.Name, CommandNames.SiblingNames(group.Commands, section.HoldRemapId));
-        var copy = Placed(source with { Id = CommandId.New(), Name = name, CategoryId = PastedCategory(section, group, source), HoldRemapId = section.HoldRemapId }, section);
+        var category = PastedCategory(section, group, source);
+        var name = NameScope.Free(source.Name, CommandNames.SiblingNames(group, group.Commands, section.HoldRemapId, category));
+        var copy = Placed(source with { Id = CommandId.New(), Name = name, CategoryId = category, HoldRemapId = section.HoldRemapId }, section);
         Command stored;
         try
         {
@@ -152,11 +153,20 @@ public sealed partial class CommandsViewModel
     private async Task DeleteCommandAsync(CommandItem command)
         => await DeleteAsync("Delete command", $"Delete command '{command.Name}'?", () => Deleted(_store.RemoveCommand(command.Id).Name, EditKeymap.Current.Undo)).ConfigureAwait(true);
 
-    /// <summary>The header's Category dropdown; the section it lands in is expanded so the selected row stays in sight.</summary>
+    /// <summary>
+    /// The header's Category dropdown; the section it lands in is expanded so the selected row stays in sight. A name taken there
+    /// gets the first free " (2)" (<see cref="NameScope"/>), as a paste does, and the message says so (Joel, 2026-12-27).
+    /// </summary>
     private void SetCategory(CommandItem command, CategoryId? category)
     {
         var (group, stored) = _store.RequireCommand(command.Id);
-        var updated = _store.UpdateCommand(group.Id, stored with { CategoryId = category });
+        var name = NameScope.Free(stored.Name, CommandNames.SiblingNames(group, group.Commands.Where(other => other.Id != stored.Id), stored.HoldRemapId, category));
+        var updated = _store.UpdateCommand(group.Id, stored with { CategoryId = category, Name = name });
+        if (updated.Name != stored.Name)
+        {
+            Message = $"Moved '{stored.Name}' as '{updated.Name}': the name is taken there.";
+        }
+
         if (Expand(CommandSections.SectionOf(Scope, _store.RequireGroup(group.Id), updated)))
         {
             Project();

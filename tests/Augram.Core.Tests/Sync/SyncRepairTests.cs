@@ -102,6 +102,22 @@ public sealed class SyncRepairTests
         AssertRepair(result, SyncRepairKind.Renamed, SyncItemKey.ForCommand(theirs.Id), "command 'Close'");
     }
 
+    /// <summary>Joel, 2026-12-27: one name in two Global categories is no clash, so nothing is renamed on the other machine.</summary>
+    [Fact]
+    public void AnIncomingCommandNamedLikeOneInAnotherGlobalCategoryKeepsItsName()
+    {
+        var keys = NewCategory("Keys");
+        var games = NewCategory("Games");
+        var theirs = NewCommand("Alt + Tab") with { CategoryId = games.Id };
+
+        var result = Merge(
+            Set([], NewGlobal(NewCommand("Alt + Tab") with { CategoryId = keys.Id }) with { Categories = [keys] }),
+            Set([], NewGlobal(theirs) with { Categories = [games] }));
+
+        Assert.Equal("Alt + Tab", result.Mapping.Global.FindCommand(theirs.Id)!.Name);
+        Assert.Empty(result.Repairs);
+    }
+
     [Fact]
     public void AnIncomingCommandOnATriggerAlreadyBoundInItsGroupIsUnbound()
     {

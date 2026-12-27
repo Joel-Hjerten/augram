@@ -238,9 +238,9 @@ public static class MappingRules
     }
 
     /// <summary>
-    /// Checks a normalised command against the other commands of its group: ids unique; a name unique among its siblings (the
-    /// commands of its parent, <see cref="CommandNames"/>: its hold remap's, or the group's ordinary commands); A7 among the same
-    /// siblings (one command per trigger, an input once per hold remap, where two triggers are the same when they overlap on
+    /// Checks a normalised command against the other commands of its group: ids unique; a name unique in its parent
+    /// (<see cref="CommandNames.ShareNames"/>: its hold remap, its category on Global, or an app group's ordinary commands); A7
+    /// among its siblings (<see cref="CommandNames.AreSiblings"/>, whatever their category: one command per trigger, an input once per hold remap, where two triggers are the same when they overlap on
     /// a platform both commands are used on, <see cref="SharesTriggerOn"/>, learnings 0003 §3.5); that every trigger it has can
     /// be held (a wheel trigger needs a button to hold); and <see cref="HoldRemapRules.EnsureValid(Command, AppGroup)"/>.
     /// </summary>
@@ -274,15 +274,18 @@ public static class MappingRules
             other => other.Name,
             command.Name,
             $"A command with id {command.Id} already exists.",
-            taken => $"A command named '{taken}' already exists {CommandNames.Where(group, command)}.",
-            other => CommandNames.AreSiblings(command, other),
-            other =>
+            taken => $"A command named '{taken}' already exists {CommandNames.WhereNamed(group, command)}.",
+            other => CommandNames.ShareNames(group, command, other));
+        foreach (var other in others)
+        {
+            if (CommandNames.AreSiblings(command, other))
             {
                 if (OverlapOf(group, command, other) is { } clash)
                 {
                     throw new MappingValidationException($"'{other.Name}' {CommandNames.Where(group, command)} already uses {clash}.");
                 }
-            });
+            }
+        }
     }
 
     /// <summary>

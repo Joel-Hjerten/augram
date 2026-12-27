@@ -12,7 +12,7 @@ namespace Augram.Core.Mapping;
 /// <see cref="Command.CategoryId"/> names no category of its group is normalised to none, never refused: a hand-edited
 /// file, a deleted category or a moved command must not fail. **On Global every command is in a category** (Joel,
 /// 2026-10-11): one left without goes into the category named <see cref="UncategorizedName"/>, made when the group has
-/// none; an app group's command may have none ("No category" in the App).
+/// none, and takes a free name there ("Alt + Tab (2)") when its own is taken; an app group's command may have none ("No category" in the App).
 /// </summary>
 public static class CategoryRules
 {
@@ -50,7 +50,10 @@ public static class CategoryRules
                 categories.Add(home);
             }
 
-            commands = [.. commands.Select(command => command.CategoryId is null ? command with { CategoryId = home.Id } : command)];
+            var names = new NameScope(commands.Where(command => command.CategoryId == home.Id && command.HoldRemapId is null).Select(command => command.Name));
+            commands = [.. commands.Select(command => command.CategoryId is null
+                ? command with { CategoryId = home.Id, Name = command.HoldRemapId is null ? names.Claim(command.Name) : command.Name }
+                : command)];
         }
 
         return group with { Categories = [.. categories.OrderBy(category => category.Name, MappingRules.NameComparer)], Commands = commands };

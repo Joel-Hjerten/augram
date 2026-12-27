@@ -120,7 +120,7 @@ internal sealed partial class ImportMatcher
         }
 
         var twin = local.Commands.FirstOrDefault(candidate => !_claimedCommands.Contains(candidate.Id)
-            && candidate.HoldRemapId == command.HoldRemapId
+            && CommandNames.ShareNames(local, command, candidate)
             && MappingRules.NameComparer.Equals(candidate.Name, command.Name));
         if (twin is null)
         {

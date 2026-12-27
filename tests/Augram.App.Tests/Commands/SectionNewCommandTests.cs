@@ -49,7 +49,8 @@ public sealed class SectionNewCommandTests
         vm.Handle(new CommandTreeActionEventArgs(CommandTreeAction.Select, Section(vm, "Uncategorized")));
         ClickNewCommand(bench, window, "Uncategorized");
 
-        Assert.Equal(Category(store, "Uncategorized").Id, Find(store, "New command 3").CategoryId);
+        // Numbered within its category (Joel, 2026-12-27).
+        Assert.Equal(["New command 1", "Three steps"], Section(vm, "Uncategorized").Commands.Select(command => command.Name));
         Assert.Equal(Section(vm, "Uncategorized").Id, vm.SelectedSectionId);
     }
 
