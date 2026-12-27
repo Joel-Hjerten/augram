@@ -1,8 +1,11 @@
+using Augram.App.Components;
 using Augram.App.Components.Capture;
 using Augram.App.Components.CommandHeader;
 using Augram.App.Components.CommandTree;
+using Augram.App.Hosting;
 using Augram.App.Tests.Support;
 using Augram.App.ViewModels.Commands;
+using Augram.Core.Config;
 using Augram.Core.Gamepad;
 using Augram.Core.Mapping;
 using Avalonia.Controls;
@@ -68,6 +71,48 @@ public sealed class CommandHeaderGamepadTests
     }
 
     [AvaloniaFact]
+    public void ASwipe_SaysItRequiresAWiredController_AndFollowsTheConnection()
+    {
+        var pad = new FakeGamepadSource { Connection = GamepadConnection.Wired };
+        var settings = new SettingsStore(Settings.Default);
+        using var connection = new GamepadConnectionState(pad, settings, action => action());
+        var (header, vm, store) = Show(connection, ("Alt + Tab", SwipeDown), ("Desktop", CreateLeft));
+        Assert.Equal(CommandHeader.RequiresWiredText, header.WiredNote);
+
+        pad.Connection = GamepadConnection.Wireless;
+        connection.Refresh();
+        Assert.Equal(CommandHeader.WirelessNowText, header.WiredNote);
+        header.RecordGamepad();
+        Assert.Equal(GamepadRecording.ButtonsOnlyText, header.GamepadStatus);
+
+        settings.Apply(s => s with { General = s.General with { FullWirelessMode = true } });
+        Assert.Null(header.WiredNote);
+        header.RecordGamepad();
+        Assert.Equal(GamepadRecording.ListeningText, header.GamepadStatus);
+
+        settings.Apply(s => s with { General = s.General with { FullWirelessMode = false } });
+        vm.ShowCommand(Find(store, "Desktop").Id);
+        Assert.Null(header.WiredNote);
+    }
+
+    [AvaloniaFact]
+    public void ARow_SaysWired_ForACommandThatNeedsIt_AndForNoOther()
+    {
+        var mute = Trigger.ForGamepad(new GamepadInput.Press(GamepadButtons.South), GamepadButtons.Mute);
+        var (_, vm, store) = Show(("Alt + Tab", SwipeDown), ("Mute", mute), ("Desktop", CreateLeft));
+
+        bool Says(string name)
+        {
+            vm.ShowCommand(Find(store, name).Id);
+            var row = new CommandRow { Item = vm.SelectedCommand };
+            new Window { Content = row }.Show();
+            return row.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "PART_Wired").IsVisible;
+        }
+
+        Assert.Equal((true, true, false), (Says("Alt + Tab"), Says("Mute"), Says("Desktop")));
+    }
+
+    [AvaloniaFact]
     public void SelectingAnotherCommand_StopsTheRecording()
     {
         var (header, vm, store) = Show(("Alt + Tab", SwipeDown), ("Desktop", CreateLeft));
@@ -93,14 +138,19 @@ public sealed class CommandHeaderGamepadTests
     }
 
     /// <summary>The first command selected in a header bound to its view model, with a fake pad.</summary>
-    private static (CommandHeader Header, CommandsViewModel ViewModel, MappingStore Store) Show(params (string Name, Trigger Trigger)[] commands)
+    private static (CommandHeader Header, CommandsViewModel ViewModel, MappingStore Store) Show(params (string Name, Trigger Trigger)[] commands) => Show(null, commands);
+
+    private static (CommandHeader Header, CommandsViewModel ViewModel, MappingStore Store) Show(GamepadConnectionState? connection, params (string Name, Trigger Trigger)[] commands)
     {
         var (vm, store) = CommandsViewModelButtonTriggerTests.GlobalWith(commands);
         vm.ShowCommand(Find(store, commands[0].Name).Id);
         var header = new CommandHeader { GamepadCapture = new FakeGamepadCapture() };
         header.Bind(CommandHeader.ItemProperty, new Binding(nameof(CommandsViewModel.SelectedCommand)) { Source = vm });
         header.ActionRequested += (_, e) => vm.Handle(e);
-        new Window { Content = header, Width = 1000, Height = 700 }.Show();
+        // The connection comes as it does in the app: from the ports, looked up when the header is attached.
+        var window = new Window { Content = header, Width = 1000, Height = 700 };
+        window.Resources[ComponentPorts.ResourceKey] = new ComponentPorts { GamepadConnection = connection };
+        window.Show();
         return (header, vm, store);
     }
 

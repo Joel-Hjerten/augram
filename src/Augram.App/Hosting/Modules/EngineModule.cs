@@ -74,6 +74,7 @@ public static class EngineModule
         // Detect-to-assign for a hold remap command's buttons (plan 0002 step 4).
         services.AddSingleton<IButtonCapture>(sp => new EngineButtonCapture(sp.GetRequiredService<EngineHost>(), marshal));
         // Record for a gamepad trigger (plan 0016).
+        services.AddSingleton(sp => new GamepadConnectionState(sp.GetRequiredService<IGamepadSource>(), sp.GetRequiredService<SettingsStore>(), marshal));
         services.AddSingleton<IGamepadCapture>(sp => new EngineGamepadCapture(sp.GetRequiredService<EngineHost>(), marshal));
         return services;
     }
@@ -191,7 +192,7 @@ public static class EngineModule
             current.Capture,
             current.General.IgnoreKey,
             current.General.Enabled,
-            WirelessSwipes: current.General.WirelessSwipes);
+            FullWirelessMode: current.General.FullWirelessMode);
         return new EngineHost(BuildPorts(sp), () => gestures.All, () => settings.Current.Recognition, initial);
     }
 }

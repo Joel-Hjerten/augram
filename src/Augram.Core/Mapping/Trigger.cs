@@ -232,6 +232,12 @@ public abstract record Trigger
     {
         public override bool NeedsStroke => false;
 
+        /// <summary>
+        /// A swipe, or anything with Mute: a wireless pad sends neither until it is switched to its full report (plan 0016
+        /// "Wireless"), so the command needs a wired controller, or Options › General › Full wireless mode.
+        /// </summary>
+        public bool RequiresWired => Input is GamepadInput.Swipe or GamepadInput.Press { Button: GamepadButtons.Mute } || (Held & GamepadButtons.Mute) != 0;
+
         /// <summary>"swipe down", "Create + D-pad left".</summary>
         public override string KindPhrase => string.Join(" + ", [.. Held.Buttons().Select(button => button.Label()), Input.Describe()]);
     }

@@ -123,7 +123,7 @@ camelCase names, enums as strings (flags comma-separated), comments and trailing
 
 The `sync` section (schema version 1, additive): missing, null or partial takes the defaults above (`repositoryUrl` null, `machineId` empty, `machineName` the OS machine name, `autoSync` true).
 
-`general.wirelessSwipes` (0.25.0, plan 0016 "Wireless") is additive without a bump: missing is off.
+`general.fullWirelessMode` (0.25.1; `wirelessSwipes` in 0.25.0, not read; plan 0016 "Wireless") is additive without a bump: missing is off.
 
 The `appearance` section (plan 0006, 2026-10-11) is additive the same way, under schema 7 without a bump: missing, null or partial takes the defaults above; a name its enums lack, or a member of the wrong shape, is a format error naming it (`'theme' must be one of Dark, Light, System.`); out of range is the rules' (reset on load with a notice, like any setting). No bump, because an older build only passes the section over and, at its next save, writes the file back without it: that machine's look returns to the defaults, nothing else is lost, whereas a bump would make it refuse the whole file.
 

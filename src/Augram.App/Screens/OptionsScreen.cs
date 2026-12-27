@@ -30,11 +30,11 @@ public static class OptionsScreen
         "Start at login was changed outside Augram, or the system has not accepted it yet. When Augram starts it follows a switch-off made there; ticking Start at login turns it on again.";
     public const string AboutTitle = "About";
     public const string GamepadTitle = "Gamepad";
-    public const string WirelessSwipesLabel = "Wireless swipes";
-    public const string WirelessSwipesHelp =
-        "Lets swipe commands work while a DualSense is connected over Bluetooth. On a cable they always work, and button combinations work either way.";
-    public const string WirelessSwipesWarningLabel = "Warning";
-    public const string WirelessSwipesWarning =
+    public const string FullWirelessModeLabel = "Full wireless mode";
+    public const string FullWirelessModeHelp =
+        "Makes swipes and the Mute button work while a DualSense is connected over Bluetooth. Commands that need this, or a cable, say (wired) in the list. All other buttons work either way.";
+    public const string FullWirelessModeWarningLabel = "Warning";
+    public const string FullWirelessModeWarning =
         "Some games stop responding to a wireless controller while this is on; Trails of Cold Steel III does. To get it back: turn this off, hold PS for about 10 seconds until the light goes out, then press PS.";
     public const string IgnoreKeysHelp = "Hold any ticked key when you press the stroke button to use the button normally, with no gesture.";
     public const string MenuBarIconHelp = "The app icon in colour instead of the single-colour shape macOS tints for light and dark menu bars.";
@@ -159,11 +159,12 @@ public static class OptionsScreen
             "Settings, gestures and logs live here; change it via the --config-folder <path> argument."),
     ]);
 
-    /// <summary>Wireless swipes and what they cost, in plain text and always there: it must be read before the switch is turned on (plan 0016).</summary>
+    /// <summary>How the controller is connected, then Full wireless mode and what they cost, in plain text and always there: it must be read before the switch is turned on (plan 0016).</summary>
     private static Section GamepadSection(AppSettingsViewModel vm) => new(GamepadTitle,
     [
-        new ToggleField(WirelessSwipesLabel, new DelegateBinding<bool>(() => vm.WirelessSwipes, v => vm.WirelessSwipes = v, vm), WirelessSwipesHelp),
-        new NoteField(WirelessSwipesWarningLabel, WirelessSwipesWarning),
+        new NoteField("Controller", new DelegateBinding<string>(() => vm.ControllerStatus, owner: vm)),
+        new ToggleField(FullWirelessModeLabel, new DelegateBinding<bool>(() => vm.FullWirelessMode, v => vm.FullWirelessMode = v, vm), FullWirelessModeHelp),
+        new NoteField(FullWirelessModeWarningLabel, FullWirelessModeWarning),
     ]);
 
     private static Section CaptureSection(AppSettingsViewModel vm) => new("Capture",

@@ -51,6 +51,12 @@ public sealed class CommandRow : ItemRow
     public static readonly StyledProperty<bool> HasCategoryProperty =
         AvaloniaProperty.Register<CommandRow, bool>(nameof(HasCategory));
 
+    public static readonly StyledProperty<bool> RequiresWiredProperty =
+        AvaloniaProperty.Register<CommandRow, bool>(nameof(RequiresWired));
+
+    public const string WiredTag = "(wired)";
+    public const string WiredTip = "Swipes and the Mute button require a wired controller, or Full wireless mode in Options › General.";
+
     public CommandItem? Item
     {
         get => GetValue(ItemProperty);
@@ -121,6 +127,13 @@ public sealed class CommandRow : ItemRow
         private set => SetValue(HasCategoryProperty, value);
     }
 
+    /// <summary>Shows <see cref="WiredTag"/> after the name (<see cref="CommandItem.RequiresWired"/>).</summary>
+    public bool RequiresWired
+    {
+        get => GetValue(RequiresWiredProperty);
+        private set => SetValue(RequiresWiredProperty, value);
+    }
+
     /// <summary>One word per line, a combination's "+" kept at the end of the word before it: "Right +" / "wheel" / "up".</summary>
     public static string BadgeLines(string text)
     {
@@ -162,6 +175,7 @@ public sealed class CommandRow : ItemRow
             HasGlyph = item?.HasGlyph ?? false;
             HasPlatformBadge = item?.PlatformBadge is not null;
             HasCategory = item?.HasCategoryLabel ?? false;
+            RequiresWired = item?.RequiresWired ?? false;
         }
     }
 }

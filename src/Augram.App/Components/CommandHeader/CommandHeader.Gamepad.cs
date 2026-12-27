@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using Augram.App.Components.Capture;
 using Augram.App.Components.CommandTree;
 using Augram.App.Components.Parts;
+using Augram.App.Hosting;
 using Augram.Core.Gamepad;
 using Augram.Core.Mapping;
 using Avalonia;
@@ -14,7 +16,8 @@ namespace Augram.App.Components.CommandHeader;
 /// mouse's and keyboard's "While holding" boxes (<c>PART_GamepadHeld</c>, one box per button, made here), and the "Then" row has
 /// the input that fires it (<c>PART_GamepadInput</c>: the swipes, then the buttons) with <c>PART_RecordGamepad</c> beside it,
 /// which fills both in from the pad (<see cref="GamepadRecording"/>). The button that fires cannot also be held, so its box is
-/// locked unticked. Everything only asks (<see cref="CommandTreeAction.SetGamepadTrigger"/>), then shows the item's trigger.
+/// locked unticked. A trigger that needs one (a swipe, Mute) has a note under the row that it requires a wired controller, and
+/// that the one connected is wireless (<see cref="ComponentPorts.GamepadConnection"/>). Everything only asks (<see cref="CommandTreeAction.SetGamepadTrigger"/>), then shows the item's trigger.
 /// </summary>
 public sealed partial class CommandHeader
 {
@@ -30,10 +33,17 @@ public sealed partial class CommandHeader
     public static readonly StyledProperty<string> GamepadStatusProperty =
         AvaloniaProperty.Register<CommandHeader, string>(nameof(GamepadStatus), string.Empty);
 
+    public static readonly StyledProperty<string?> WiredNoteProperty =
+        AvaloniaProperty.Register<CommandHeader, string?>(nameof(WiredNote));
+
+    public const string RequiresWiredText = "This requires a wired controller.";
+    public const string WirelessNowText = "This requires a wired controller. Yours is wireless now, so it won't fire until you connect the cable.";
+
     private readonly Dictionary<GamepadButtons, CheckBox> _gamepadBoxes = [];
     private AskingDropdown? _gamepadInput;
     private GamepadRecording? _gamepadRecording;
     private CommandId? _recordingFor;
+    private GamepadConnectionState? _followedConnection;
 
     /// <summary>The labels of the Then choice, in <see cref="GamepadInput.All"/> order.</summary>
     public static IReadOnlyList<string> GamepadInputLabels { get; } = [.. GamepadInput.All.Select(input => Augram.Core.Text.Sentence.Capitalised(input.Describe()))];
@@ -63,6 +73,13 @@ public sealed partial class CommandHeader
     {
         get => GetValue(GamepadStatusProperty);
         private set => SetValue(GamepadStatusProperty, value);
+    }
+
+    /// <summary>That the trigger requires a wired controller (<see cref="CommandItem.RequiresWired"/>); null for any other, and while Options › Full wireless mode makes it untrue.</summary>
+    public string? WiredNote
+    {
+        get => GetValue(WiredNoteProperty);
+        private set => SetValue(WiredNoteProperty, value);
     }
 
     /// <summary>Explicit gamepad capture for Record (tests, gallery); null looks up the application resource.</summary>
@@ -101,7 +118,38 @@ public sealed partial class CommandHeader
 
         _recordingFor = item.Id;
         _gamepadRecording.Capture = GamepadCapture;
+        _gamepadRecording.ButtonsOnly = _followedConnection?.LacksFullReport == true;
         _gamepadRecording.Start();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _followedConnection = ComponentPorts.Near(this)?.GamepadConnection;
+        if (_followedConnection is { } connection)
+        {
+            connection.PropertyChanged += OnGamepadConnectionChanged;
+        }
+
+        ApplyWiredNote();
+    }
+
+    private void UnfollowGamepadConnection()
+    {
+        if (_followedConnection is { } connection)
+        {
+            connection.PropertyChanged -= OnGamepadConnectionChanged;
+            _followedConnection = null;
+        }
+    }
+
+    private void OnGamepadConnectionChanged(object? sender, PropertyChangedEventArgs e) => ApplyWiredNote();
+
+    private void ApplyWiredNote()
+    {
+        WiredNote = Item?.RequiresWired == true && _followedConnection?.FullWirelessMode != true
+            ? _followedConnection?.LacksFullReport == true ? WirelessNowText : RequiresWiredText
+            : null;
     }
 
     private void FindGamepadParts(TemplateAppliedEventArgs e)
@@ -167,6 +215,7 @@ public sealed partial class CommandHeader
             _applying = false;
         }
 
+        ApplyWiredNote();
         _gamepadInput?.Show(GamepadInputLabels, trigger is null ? -1 : GamepadInput.All.ToList().IndexOf(trigger.Input));
     }
 }

@@ -33,6 +33,8 @@ public static class FormServices
         HotkeyText.Layouts = layouts;
         // One Info line so the log says what the names follow (Joel, 2026-10-13: the installed app named Ö ";" while the probe named it "Ö").
         LogLayouts(services.GetRequiredService<IEventLog>(), layouts, "at start");
+        var gamepad = services.GetService<GamepadConnectionState>();
+        gamepad?.Start();
         var ports = new ComponentPorts
         {
             DisplayModes = services.GetRequiredService<IDisplayModes>(),
@@ -40,6 +42,7 @@ public static class FormServices
             KeyCapture = engineRuns ? services.GetRequiredService<IKeyCapture>() : null,
             ButtonCapture = engineRuns ? services.GetRequiredService<IButtonCapture>() : null,
             GamepadCapture = engineRuns ? services.GetRequiredService<IGamepadCapture>() : null,
+            GamepadConnection = gamepad,
             KeyboardLayouts = layouts,
         };
         app.Resources[ComponentPorts.ResourceKey] = ports;

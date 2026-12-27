@@ -29,10 +29,17 @@ public sealed class DualSenseSource : IGamepadSource
         _log = log;
     }
 
-    public IDisposable Listen(Action<GamepadState?> report, bool wirelessTouch)
+    public GamepadConnection Connection => Find() switch
+    {
+        null => GamepadConnection.None,
+        { } path when DualSensePath.IsWired(path) => GamepadConnection.Wired,
+        _ => GamepadConnection.Wireless,
+    };
+
+    public IDisposable Listen(Action<GamepadState?> report, bool fullWireless)
     {
         ArgumentNullException.ThrowIfNull(report);
-        return new Listener(_log, report, wirelessTouch);
+        return new Listener(_log, report, fullWireless);
     }
 
     /// <summary>The path of the DualSense to read (<see cref="DualSensePath.Choose"/>), or null when none is present.</summary>
@@ -58,16 +65,16 @@ public sealed class DualSenseSource : IGamepadSource
 
         private readonly IEventLog _log;
         private readonly Action<GamepadState?> _report;
-        private readonly bool _wirelessTouch;
+        private readonly bool _fullWireless;
         private readonly CancellationTokenSource _stopping = new();
         private readonly Task _loop;
         private string? _refused;
 
-        public Listener(IEventLog log, Action<GamepadState?> report, bool wirelessTouch)
+        public Listener(IEventLog log, Action<GamepadState?> report, bool fullWireless)
         {
             _log = log;
             _report = report;
-            _wirelessTouch = wirelessTouch;
+            _fullWireless = fullWireless;
             _loop = Task.Run(RunAsync);
         }
 
@@ -124,7 +131,7 @@ public sealed class DualSenseSource : IGamepadSource
             var wireless = DualSensePath.IsWireless(path);
             _log.Info(LogSources.Gamepad, "Gamepad connected", ("wireless", wireless), ("device", path));
             var buffer = new byte[DualSenseReport.WirelessLength];
-            var toAsk = _wirelessTouch;
+            var toAsk = _fullWireless;
             var nextSearch = Environment.TickCount64 + (long)SearchInterval.TotalMilliseconds;
             GamepadState? last = null;
             try
@@ -179,11 +186,11 @@ public sealed class DualSenseSource : IGamepadSource
             request[0] = DualSenseReport.FullReportRequestId;
             if (!handle.IsInvalid && NativeMethods.HidGetFeature(handle, request, request.Length))
             {
-                _log.Info(LogSources.Gamepad, "Wireless swipes on: the gamepad was switched to its full report");
+                _log.Info(LogSources.Gamepad, "Full wireless mode: the gamepad was switched");
             }
             else
             {
-                _log.Warning(LogSources.Gamepad, "Wireless swipes: the gamepad could not be switched", ("error", new Win32Exception(Marshal.GetLastPInvokeError()).Message));
+                _log.Warning(LogSources.Gamepad, "Full wireless mode: the gamepad could not be switched", ("error", new Win32Exception(Marshal.GetLastPInvokeError()).Message));
             }
         }
     }

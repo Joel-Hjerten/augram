@@ -1,3 +1,4 @@
+using Augram.App.Hosting;
 using Augram.Core.Mapping;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -14,8 +15,9 @@ namespace Augram.App.Components.Capture;
 public sealed class GamepadRecording
 {
     public const string ListeningText = "Swipe on the touchpad, or press the buttons together and let go…";
+    public const string ButtonsOnlyText = "Press the buttons together and let go… Swipes and Mute can't be recorded now: they require a wired controller, and yours is wireless.";
     public const string EngineOffText = "The engine is off, so the gamepad cannot be read.";
-    public const string TimedOutText = "Nothing from a gamepad in 10 seconds. It must be a DualSense on a USB cable, on Windows.";
+    public const string TimedOutText = "Nothing from a gamepad in 10 seconds. It must be a DualSense, on Windows; swipes require it to be wired.";
     public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(10);
 
     private readonly Control _owner;
@@ -37,6 +39,9 @@ public sealed class GamepadRecording
 
     /// <summary>Explicit capture service (tests, gallery); null looks up <see cref="ComponentPorts.GamepadCapture"/>.</summary>
     public IGamepadCapture? Capture { get; set; }
+
+    /// <summary>Whether the pad connected now sends no swipes and no Mute (<see cref="GamepadConnectionState.LacksFullReport"/>): the prompt then asks for buttons only.</summary>
+    public bool ButtonsOnly { get; set; }
 
     public TimeSpan Timeout { get; set; } = DefaultTimeout;
 
@@ -60,7 +65,7 @@ public sealed class GamepadRecording
         _timer.Tick += (_, _) => End(TimedOutText);
         _timer.Start();
         IsListening = true;
-        SetStatus(ListeningText);
+        SetStatus(ButtonsOnly ? ButtonsOnlyText : ListeningText);
     }
 
     /// <summary>Stops listening and clears the status.</summary>

@@ -1,4 +1,5 @@
 using Augram.App.Components.Capture;
+using Augram.App.Hosting;
 using Augram.Core.Abstractions;
 using Avalonia;
 using Avalonia.Controls;
@@ -31,6 +32,9 @@ public sealed record ComponentPorts
 
     /// <summary>The engine's gamepad recording, for a gamepad trigger's Record (plan 0016); null without the engine.</summary>
     public IGamepadCapture? GamepadCapture { get; init; }
+
+    /// <summary>How the gamepad is connected, for a gamepad trigger's note that swipes require a wired one; only read, so there without the engine too.</summary>
+    public GamepadConnectionState? GamepadConnection { get; init; }
 
     /// <summary>
     /// The OS's keyboard layouts, for the Hotkey form's per-layout rows (plan 0011); <see cref="NullKeyboardLayouts"/> when the

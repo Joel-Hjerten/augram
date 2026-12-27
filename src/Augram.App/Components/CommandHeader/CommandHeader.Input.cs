@@ -147,6 +147,7 @@ public sealed partial class CommandHeader
     {
         base.OnDetachedFromVisualTree(e);
         _gamepadRecording?.Stop();
+        UnfollowGamepadConnection();
         _detector?.Stop();
     }
 

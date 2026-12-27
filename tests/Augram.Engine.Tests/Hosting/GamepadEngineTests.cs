@@ -105,28 +105,32 @@ public sealed class GamepadEngineTests
     }
 
     [Fact]
-    public void AWirelessPadIsSwitched_OnlyWhenChosen_WhileASwipeIsBound_AndTheEngineIsOn()
+    public void AWirelessPadIsSwitched_OnlyWhenChosen_WhileATriggerNeedsIt_AndTheEngineIsOn()
     {
         using var harness = Playing();
-        Assert.False(harness.Gamepad.WirelessTouch);
+        Assert.False(harness.Gamepad.FullWireless);
 
-        harness.Host.WirelessSwipes = true;
-        Assert.True(harness.Gamepad.WirelessTouch);
+        harness.Host.FullWirelessMode = true;
+        Assert.True(harness.Gamepad.FullWireless);
         harness.Host.Enabled = false;
-        Assert.False(harness.Gamepad.WirelessTouch);
+        Assert.False(harness.Gamepad.FullWireless);
         harness.Host.Enabled = true;
-        Assert.True(harness.Gamepad.WirelessTouch);
+        Assert.True(harness.Gamepad.FullWireless);
 
         harness.Mapping = Mappings.Global(Mappings.Command("Minimize", Trigger.ForGamepad(new GamepadInput.Press(GamepadButtons.DpadLeft)), new WindowOpStep(WindowOperation.Minimize)));
         harness.Host.MappingChanged();
         Assert.True(harness.Gamepad.IsListening);
-        Assert.False(harness.Gamepad.WirelessTouch);
+        Assert.False(harness.Gamepad.FullWireless);
         using (harness.Host.RecordGamepad(_ => { }))
         {
-            Assert.True(harness.Gamepad.WirelessTouch);
+            Assert.True(harness.Gamepad.FullWireless);
         }
 
-        Assert.False(harness.Gamepad.WirelessTouch);
+        Assert.False(harness.Gamepad.FullWireless);
+
+        harness.Mapping = Mappings.Global(Mappings.Command("Minimize", Trigger.ForGamepad(new GamepadInput.Press(GamepadButtons.Mute)), new WindowOpStep(WindowOperation.Minimize)));
+        harness.Host.MappingChanged();
+        Assert.True(harness.Gamepad.FullWireless);
     }
 
     /// <summary>The swipe bound in Global, with the game in front.</summary>

@@ -9,6 +9,7 @@ using Augram.Core.Abstractions;
 using Augram.Core.Capture;
 using Augram.Core.Config;
 using Augram.Core.Diagnostics;
+using Augram.Core.Gamepad;
 using Augram.Core.Mapping;
 using Augram.Core.Steps.Hotkey;
 using Xunit;
@@ -38,17 +39,44 @@ public sealed class AppSettingsViewModelTests
     }
 
     [Fact]
-    public void WirelessSwipes_AreOffUntilChosen_AndReachTheEngine()
+    public void FullWirelessMode_AreOffUntilChosen_AndReachTheEngine()
     {
         using var engine = new EngineFixture(start: false);
         using var link = new EngineSettingsLink(engine.Settings, new MappingStore(), engine.Host);
         using var vm = Create(engine);
-        Assert.False(vm.WirelessSwipes);
+        Assert.False(vm.FullWirelessMode);
 
-        vm.WirelessSwipes = true;
+        vm.FullWirelessMode = true;
 
-        Assert.True(engine.Settings.Current.General.WirelessSwipes);
-        Assert.True(engine.Host.WirelessSwipes);
+        Assert.True(engine.Settings.Current.General.FullWirelessMode);
+        Assert.True(engine.Host.FullWirelessMode);
+    }
+
+    [Fact]
+    public void ControllerStatus_SaysHowThePadIsConnected_AndWhatWorks()
+    {
+        using var engine = new EngineFixture(start: false);
+        using var link = new StartAtLoginLink(engine.Settings, new NullStartupRegistration(), NullEventLog.Instance, TestBuilds.Release);
+        using var state = new AppState(engine.Settings, link);
+        using var detection = new StrokeButtonDetection(engine.Host, engine.Settings, action => action());
+        var pad = new FakeGamepadSource();
+        using var connection = new GamepadConnectionState(pad, engine.Settings, action => action());
+        using var vm = new AppSettingsViewModel(engine.Settings, state, detection, connection);
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        Assert.Equal("No DualSense connected.", vm.ControllerStatus);
+
+        pad.Connection = GamepadConnection.Wireless;
+        connection.Refresh();
+        Assert.Equal("Wireless: buttons work; swipes and Mute require a wired controller.", vm.ControllerStatus);
+        Assert.Contains(nameof(vm.ControllerStatus), raised);
+
+        vm.FullWirelessMode = true;
+        Assert.Equal("Wireless in full mode: everything works.", vm.ControllerStatus);
+
+        pad.Connection = GamepadConnection.Wired;
+        connection.Refresh();
+        Assert.Equal("Wired: everything works.", vm.ControllerStatus);
     }
 
     [Fact]

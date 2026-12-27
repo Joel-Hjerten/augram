@@ -5,6 +5,7 @@ using Augram.App.Hosting.Startup;
 using Augram.Core.Abstractions;
 using Augram.Core.Capture;
 using Augram.Core.Config;
+using Augram.Core.Gamepad;
 using Augram.Core.Recognition;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -23,8 +24,10 @@ public sealed class AppSettingsViewModel : ObservableObject, IDisposable
     private readonly SettingsStore _settings;
     private readonly AppState _state;
     private readonly StrokeButtonDetection _detection;
+    private readonly GamepadConnectionState? _gamepad;
 
-    public AppSettingsViewModel(SettingsStore settings, AppState state, StrokeButtonDetection detection)
+    /// <summary><paramref name="gamepad"/> says how the gamepad is connected; null (tests) reads as not connected.</summary>
+    public AppSettingsViewModel(SettingsStore settings, AppState state, StrokeButtonDetection detection, GamepadConnectionState? gamepad = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(state);
@@ -32,10 +35,15 @@ public sealed class AppSettingsViewModel : ObservableObject, IDisposable
         _settings = settings;
         _state = state;
         _detection = detection;
+        _gamepad = gamepad;
         ConfigFolder = AppPaths.ConfigFolder;
         _settings.Changed += OnSettingsChanged;
         _state.PropertyChanged += OnStateChanged;
         _detection.PropertyChanged += OnDetectionChanged;
+        if (_gamepad is not null)
+        {
+            _gamepad.PropertyChanged += OnGamepadChanged;
+        }
     }
 
     public Settings Current => _settings.Current;
@@ -66,11 +74,20 @@ public sealed class AppSettingsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Windows: switch a wireless DualSense so its touchpad can be read (plan 0016); the warning beside it says what that costs.</summary>
-    public bool WirelessSwipes
+    public bool FullWirelessMode
     {
-        get => Current.General.WirelessSwipes;
-        set => Apply(s => s with { General = s.General with { WirelessSwipes = value } });
+        get => Current.General.FullWirelessMode;
+        set => Apply(s => s with { General = s.General with { FullWirelessMode = value } });
     }
+
+    /// <summary>How the gamepad is connected and what works then, for Options › General › Gamepad.</summary>
+    public string ControllerStatus => (_gamepad?.Connection ?? GamepadConnection.None) switch
+    {
+        GamepadConnection.Wired => "Wired: everything works.",
+        GamepadConnection.Wireless when _gamepad!.LacksFullReport => "Wireless: buttons work; swipes and Mute require a wired controller.",
+        GamepadConnection.Wireless => "Wireless in full mode: everything works.",
+        _ => "No DualSense connected.",
+    };
 
     /// <summary>False in a development build: Options shows the toggle disabled, with why (<see cref="AppState.CanChangeStartAtLogin"/>).</summary>
     public bool CanChangeStartAtLogin => _state.CanChangeStartAtLogin;
@@ -198,6 +215,10 @@ public sealed class AppSettingsViewModel : ObservableObject, IDisposable
         _settings.Changed -= OnSettingsChanged;
         _state.PropertyChanged -= OnStateChanged;
         _detection.PropertyChanged -= OnDetectionChanged;
+        if (_gamepad is not null)
+        {
+            _gamepad.PropertyChanged -= OnGamepadChanged;
+        }
     }
 
     private void Apply(Func<Settings, Settings> change)
@@ -234,6 +255,8 @@ public sealed class AppSettingsViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(HasStartAtLoginNote));
         }
     }
+
+    private void OnGamepadChanged(object? sender, PropertyChangedEventArgs e) => OnPropertyChanged(nameof(ControllerStatus));
 
     private void OnDetectionChanged(object? sender, PropertyChangedEventArgs e)
     {

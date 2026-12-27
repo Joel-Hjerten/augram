@@ -23,7 +23,7 @@ internal sealed class GamepadWatch : IDisposable
     private readonly HostPlatform _platform;
     private readonly Func<MappingDocument> _mapping;
     private readonly Func<bool> _enabled;
-    private readonly Func<bool> _wirelessSwipes;
+    private readonly Func<bool> _fullWirelessMode;
     private readonly CommandExecutor _executor;
     private readonly GamepadDetector _detector = new();
     private IReadOnlySet<Trigger.GamepadTrigger> _bindings = new HashSet<Trigger.GamepadTrigger>();
@@ -32,7 +32,7 @@ internal sealed class GamepadWatch : IDisposable
     private bool _running;
     private bool _touch;
 
-    public GamepadWatch(EnginePorts ports, Func<MappingDocument> mapping, CommandExecutor executor, Func<bool> enabled, Func<bool> wirelessSwipes)
+    public GamepadWatch(EnginePorts ports, Func<MappingDocument> mapping, CommandExecutor executor, Func<bool> enabled, Func<bool> fullWirelessMode)
     {
         _source = ports.Gamepad;
         _cursor = ports.CursorProbe;
@@ -42,7 +42,7 @@ internal sealed class GamepadWatch : IDisposable
         _mapping = mapping;
         _executor = executor;
         _enabled = enabled;
-        _wirelessSwipes = wirelessSwipes;
+        _fullWirelessMode = fullWirelessMode;
     }
 
     public void Start()
@@ -64,8 +64,8 @@ internal sealed class GamepadWatch : IDisposable
             Volatile.Write(ref _bindings, bindings);
             var recording = Volatile.Read(ref _recording) is not null;
             var needed = _running && (bindings.Count > 0 || recording);
-            // Switching a wireless pad can take it from the game, so only while a swipe could fire or be recorded.
-            var touch = needed && _wirelessSwipes() && _enabled() && (recording || bindings.Any(trigger => trigger.Input is GamepadInput.Swipe));
+            // Switching a wireless pad can take it from the game, so only while a trigger that needs it could fire or be recorded.
+            var touch = needed && _fullWirelessMode() && _enabled() && (recording || bindings.Any(trigger => trigger.RequiresWired));
             if (needed == (_listening is not null) && touch == _touch)
             {
                 return;
@@ -77,7 +77,7 @@ internal sealed class GamepadWatch : IDisposable
             if (needed)
             {
                 _detector.Reset();
-                _log.Info(LogSources.Gamepad, "Gamepad watched", ("triggers", bindings.Count), ("wirelessSwipes", touch));
+                _log.Info(LogSources.Gamepad, "Gamepad watched", ("triggers", bindings.Count), ("fullWirelessMode", touch));
                 _listening = _source.Listen(OnReport, touch);
             }
             else

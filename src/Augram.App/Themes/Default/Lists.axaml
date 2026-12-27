@@ -598,11 +598,19 @@
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource Space.XS}">
                   <!-- A left-aligned grid, not a horizontal stack: the name gets the room left beside the marker and ends in "…"
                        instead of running under it (Joel, Mac, 0.13.14); a short name lays out as before, its tag right after it. -->
-                  <Grid ColumnDefinitions="*,Auto"
+                  <Grid ColumnDefinitions="*,Auto,Auto"
                         HorizontalAlignment="Left"
                         IsVisible="{TemplateBinding IsEditing, Converter={x:Static BoolConverters.Not}}">
                     <TextBlock Name="PART_Name" Classes="row-name" Text="{TemplateBinding NameText}" VerticalAlignment="Center" />
-                    <Border Grid.Column="1" Classes="category-tag" Margin="6,0,0,0" IsVisible="{TemplateBinding HasCategory}">
+                    <TextBlock Grid.Column="1"
+                               Name="PART_Wired"
+                               Classes="wired-tag"
+                               Margin="6,0,0,0"
+                               Text="{x:Static tree:CommandRow.WiredTag}"
+                               ToolTip.Tip="{x:Static tree:CommandRow.WiredTip}"
+                               VerticalAlignment="Center"
+                               IsVisible="{TemplateBinding RequiresWired}" />
+                    <Border Grid.Column="2" Classes="category-tag" Margin="6,0,0,0" IsVisible="{TemplateBinding HasCategory}">
                       <TextBlock Classes="category-tag" Text="{TemplateBinding CategoryText}" />
                     </Border>
                   </Grid>
@@ -834,6 +842,9 @@
                                   ToolTip.Tip="Then swipe on the gamepad's touchpad, or press the buttons together: what is held and what fires are filled in." />
                         </WrapPanel>
                       </DockPanel>
+                      <TextBlock Classes="bench-note"
+                                 Text="{TemplateBinding WiredNote}"
+                                 IsVisible="{TemplateBinding WiredNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       <TextBlock Classes="bench-note"
                                  Text="{TemplateBinding GamepadStatus}"
                                  IsVisible="{TemplateBinding GamepadStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -1679,6 +1690,10 @@
   </Style>
   <Style Selector="TextBlock.bench-note, TextBlock.bench-error">
     <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <!-- "(wired)" after a command's name: a condition on it, so the warning colour, not the name's (Joel, 2026-12-27). -->
+  <Style Selector="TextBlock.wired-tag">
+    <Setter Property="Foreground" Value="{DynamicResource Text.Warn}" />
   </Style>
   <!-- A trigger draft's "Not saved yet" note: a soft danger tint, its edge in danger, its colour only (never its size) saying so. -->
   <Style Selector="Border.warning-note">

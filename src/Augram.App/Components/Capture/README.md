@@ -11,7 +11,7 @@ Controls that take input from the whole system through a port, falling back to t
 | `HotkeyChoices` | The editors step forms put beside the field: `Keys` (every key by its name here), `ModifierToggle(flag, …)`, `HeldKeys(…)` (a row of modifier boxes), `Modifiers` in press order. The Hotkey, Remap and Scroll forms use it; no form builds these itself. |
 | `IKeyCapture`, `IButtonCapture`, `IGamepadCapture` | The ports; `Begin` returns null when nothing can capture. |
 | `ButtonDetector` | Detect-to-assign for a mouse button (a hold remap command's Add button…): the next press anywhere (the engine) or on its window (fallback, the press marked handled); gives up after 5 s and says so. |
-| `GamepadRecording` | The header's Record for a gamepad trigger (plan 0016): the next combination or swipe on the pad; gives up after 10 s and says so. No fallback without the engine: a window has no pad of its own. |
+| `GamepadRecording` | The header's Record for a gamepad trigger (plan 0016): the next combination or swipe on the pad; gives up after 10 s and says so. With a wireless pad out of full mode it says that only buttons can be recorded. No fallback without the engine: a window has no pad of its own. |
 
 ## Hotkey capture (F5)
 

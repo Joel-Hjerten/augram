@@ -18,7 +18,7 @@ namespace Augram.Core.Config;
 /// <param name="StartAtLogin">Register Augram with the OS login items.</param>
 /// <param name="Enabled">The tray toggle: when false the hook passes everything through.</param>
 /// <param name="ColourMenuBarIcon">macOS: the colour app icon in the menu bar instead of the single-colour shape the system tints (Joel, 2026-10-08, as in Eyeris).</param>
-/// <param name="WirelessSwipes">
+/// <param name="FullWirelessMode">
 /// Windows: let Augram switch a wireless DualSense to the report that has its touchpad (plan 0016). Off by default: games that
 /// read the pad through DirectInput lose it until it is turned off and on (Joel, 2026-12-27).
 /// </param>
@@ -28,7 +28,7 @@ public sealed record GeneralSettings(
     bool StartAtLogin = false,
     bool Enabled = true,
     bool ColourMenuBarIcon = false,
-    bool WirelessSwipes = false)
+    bool FullWirelessMode = false)
 {
     public static GeneralSettings Default { get; } = new();
 }

@@ -41,7 +41,7 @@ public sealed partial class EngineHost : IDisposable
     private readonly KeyCaptureController _keyCapture;
     private readonly IgnoreListWatch? _ignoreWatch;
     private readonly GamepadWatch? _gamepad;
-    private volatile bool _wirelessSwipes;
+    private volatile bool _fullWirelessMode;
     private readonly Thread _workerThread;
     private readonly Timer _tick;
     private readonly TimeSpan _tickInterval;
@@ -77,7 +77,7 @@ public sealed partial class EngineHost : IDisposable
         // The simulator says once whether a hold remap's button output needs its drags re-posted (macOS); the hook reads the bool.
         _gate = new InputGate(_queue.Writer, _log, options.StrokeButton, options.IgnoreKey, options.Enabled, ports.Simulator.RepostsRemapDrags);
         _keyCapture = new KeyCaptureController(_gate, _log);
-        _wirelessSwipes = options.WirelessSwipes;
+        _fullWirelessMode = options.FullWirelessMode;
 
         var machine = new CaptureStateMachine(options.StrokeButton, options.Thresholds);
         var recognizer = new StrokeRecognizer(gestures, recognition, ports.RecognitionLog, _log, _clock);
@@ -86,7 +86,7 @@ public sealed partial class EngineHost : IDisposable
         {
             _ignoreWatch = new IgnoreListWatch(_gate, ports, ports.Mapping, OnPauseChanged, options.FocusPollInterval);
             _gate.Attach(_ignoreWatch);
-            _gamepad = new GamepadWatch(ports, ports.Mapping, _executor!, () => _gate.Enabled, () => _wirelessSwipes);
+            _gamepad = new GamepadWatch(ports, ports.Mapping, _executor!, () => _gate.Enabled, () => _fullWirelessMode);
         }
 
         _worker = new EngineWorker(this, _gate, _queue.Reader, machine, recognizer, _executor, ports, options.QueueCapacity);
@@ -122,20 +122,20 @@ public sealed partial class EngineHost : IDisposable
     }
 
     /// <summary>
-    /// Lets the engine switch a wireless pad to the report with its touchpad while a swipe is bound (plan 0016). Turning it off
+    /// Lets the engine switch a wireless pad to the report with its touchpad while a trigger that needs it (a swipe, Mute) is bound (plan 0016). Turning it off
     /// asks for nothing more; the pad itself goes back when it is turned off and on.
     /// </summary>
-    public bool WirelessSwipes
+    public bool FullWirelessMode
     {
-        get => _wirelessSwipes;
+        get => _fullWirelessMode;
         set
         {
-            if (_wirelessSwipes == value)
+            if (_fullWirelessMode == value)
             {
                 return;
             }
 
-            _wirelessSwipes = value;
+            _fullWirelessMode = value;
             _gamepad?.Refresh();
         }
     }

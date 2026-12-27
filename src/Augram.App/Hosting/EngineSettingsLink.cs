@@ -7,7 +7,7 @@ namespace Augram.App.Hosting;
 /// <summary>
 /// Pushes settings changes into the running engine (ADR-0002 §5a: the store is the state, the engine
 /// follows it). Subscribed on the writer thread; each changed field goes through the host's own
-/// channel: <c>Enabled</c> and <c>IgnoreKey</c> are volatile writes (<c>Enabled</c> and <c>WirelessSwipes</c> may also reopen the gamepad), the stroke button and the capture
+/// channel: <c>Enabled</c> and <c>IgnoreKey</c> are volatile writes (<c>Enabled</c> and <c>FullWirelessMode</c> may also reopen the gamepad), the stroke button and the capture
 /// thresholds ride the worker queue. Recognition options need no push: the host reads them through
 /// a delegate on every stroke. Undo and redo arrive here like any other change. A mapping change (an edit,
 /// undo, a sync) tells the host too (<see cref="EngineHost.MappingChanged"/>), so the ignore list's answer
@@ -56,9 +56,9 @@ public sealed class EngineSettingsLink : IDisposable
             _host.IgnoreKey = next.General.IgnoreKey;
         }
 
-        if (next.General.WirelessSwipes != last.General.WirelessSwipes)
+        if (next.General.FullWirelessMode != last.General.FullWirelessMode)
         {
-            _host.WirelessSwipes = next.General.WirelessSwipes;
+            _host.FullWirelessMode = next.General.FullWirelessMode;
         }
 
         if (next.Capture != last.Capture)
