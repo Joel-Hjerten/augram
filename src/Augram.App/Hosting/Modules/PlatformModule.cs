@@ -11,6 +11,7 @@ using Augram.Platform.MacOS.WindowSystem;
 using Augram.Platform.Windows.Apps;
 using Augram.Platform.Windows.Clipboard;
 using Augram.Platform.Windows.Display;
+using Augram.Platform.Windows.Gamepad;
 using Augram.Platform.Windows.Input;
 using Augram.Platform.Windows.Launch;
 using Augram.Platform.Windows.Overlay;
@@ -23,7 +24,7 @@ namespace Augram.App.Hosting.Modules;
 /// <summary>
 /// The Platform adapters' slice of the composition root: the Windows or macOS adapter for each Core port (cursor probe, system
 /// events, overlay style or the macOS trail panel, start at login, window system and operations, process launcher, display
-/// modes, clipboard, app activator, keyboard layouts), or the null objects when <c>adapters</c> is false (tests) or the OS is neither.
+/// modes, clipboard, app activator, keyboard layouts, gamepad), or the null objects when <c>adapters</c> is false (tests) or the OS is neither.
 /// Constructing an adapter installs nothing and touches no window; the engine's calls do (<see cref="EngineModule"/>). The
 /// input source and simulator are SharpHook's and live with the engine.
 /// </summary>
@@ -55,6 +56,7 @@ public static class PlatformModule
         services.AddSingleton<IClipboard>(NullClipboard.Instance);
         services.AddSingleton<IKeyboardLayouts>(NullKeyboardLayouts.Instance);
         services.AddSingleton<IAppActivator>(NullAppActivator.Instance);
+        services.AddSingleton<IGamepadSource>(NullGamepadSource.Instance);
         return services;
     }
 
@@ -75,6 +77,7 @@ public static class PlatformModule
         // Win32KeyboardLayouts is plan 0011 step 5 (when Joel is on the PC); until then the PC knows no layouts and reads US key names.
         services.AddSingleton<IKeyboardLayouts>(NullKeyboardLayouts.Instance);
         services.AddSingleton<IAppActivator>(sp => new Win32AppActivator(sp.GetRequiredService<IEventLog>()));
+        services.AddSingleton<IGamepadSource>(sp => new DualSenseSource(sp.GetRequiredService<IEventLog>()));
     }
 
     /// <summary>
@@ -101,5 +104,7 @@ public static class PlatformModule
         services.AddSingleton<IKeyboardLayouts, MacKeyboardLayouts>();
         // open -a brings a running app forward by itself (Steps/OpenApp README), so the step always launches on a Mac.
         services.AddSingleton<IAppActivator>(NullAppActivator.Instance);
+        // Plan 0016: the pad's reader is Windows only so far.
+        services.AddSingleton<IGamepadSource>(NullGamepadSource.Instance);
     }
 }

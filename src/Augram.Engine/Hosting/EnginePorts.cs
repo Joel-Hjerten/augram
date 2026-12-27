@@ -60,6 +60,9 @@ public sealed record EnginePorts
     /// <summary>Which keyboard layout is active and what a key prints under it, for a Hotkey step with layout shortcuts (plan 0011); the null object knows none, so the main shortcut runs.</summary>
     public IKeyboardLayouts Layouts { get; init; } = NullKeyboardLayouts.Instance;
 
+    /// <summary>The gamepad behind Gamepad triggers (plan 0016), opened only while one is in use; the null object has none.</summary>
+    public IGamepadSource Gamepad { get; init; } = NullGamepadSource.Instance;
+
     /// <summary>What the Open app step brings a running app forward with; the null object leaves it to the launcher.</summary>
     public IAppActivator Apps { get; init; } = NullAppActivator.Instance;
 

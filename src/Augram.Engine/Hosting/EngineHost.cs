@@ -3,6 +3,7 @@ using Augram.Core.Abstractions;
 using Augram.Core.Capture;
 using Augram.Core.Diagnostics;
 using Augram.Core.Gestures;
+using Augram.Core.Mapping;
 using Augram.Core.Recognition;
 using Augram.Engine.Execution;
 using Augram.Engine.Input;
@@ -39,6 +40,7 @@ public sealed partial class EngineHost : IDisposable
     private readonly CommandExecutor? _executor;
     private readonly KeyCaptureController _keyCapture;
     private readonly IgnoreListWatch? _ignoreWatch;
+    private readonly GamepadWatch? _gamepad;
     private readonly Thread _workerThread;
     private readonly Timer _tick;
     private readonly TimeSpan _tickInterval;
@@ -82,6 +84,7 @@ public sealed partial class EngineHost : IDisposable
         {
             _ignoreWatch = new IgnoreListWatch(_gate, ports, ports.Mapping, OnPauseChanged, options.FocusPollInterval);
             _gate.Attach(_ignoreWatch);
+            _gamepad = new GamepadWatch(ports, ports.Mapping, _executor!, () => _gate.Enabled);
         }
 
         _worker = new EngineWorker(this, _gate, _queue.Reader, machine, recognizer, _executor, ports, options.QueueCapacity);
@@ -183,6 +186,18 @@ public sealed partial class EngineHost : IDisposable
         return _keyCapture.Arm(callback, idleTimeout);
     }
 
+    /// <summary>
+    /// The editor's Record for a gamepad trigger (plan 0016): the next combination or swipe on the pad goes to
+    /// <paramref name="callback"/> once, on the pad reader's thread, and no gamepad trigger fires until the result is disposed
+    /// (never from the callback). Null without a mapping. The caller marshals to its own thread and applies the timeout.
+    /// </summary>
+    public IDisposable? RecordGamepad(Action<Trigger.GamepadTrigger> callback)
+    {
+        ArgumentNullException.ThrowIfNull(callback);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        return _gamepad?.Record(callback);
+    }
+
     public void Start()
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
@@ -201,6 +216,7 @@ public sealed partial class EngineHost : IDisposable
         _workerThread.Start();
         _executor?.Start();
         _ignoreWatch?.Start();
+        _gamepad?.Start();
         Volatile.Write(ref _running, 1);
         _monitor.Start(_gate.Handle);
     }
@@ -213,6 +229,7 @@ public sealed partial class EngineHost : IDisposable
         }
 
         _monitor.Stop();
+        _gamepad?.Dispose();
         ArmTick(false);
         Volatile.Write(ref _running, 0);
         // Before the queue completes, so the release notice still reaches the caller through the worker.

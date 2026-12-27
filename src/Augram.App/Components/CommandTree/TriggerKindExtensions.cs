@@ -1,5 +1,6 @@
 using Augram.Core.Abstractions;
 using Augram.Core.Capture;
+using Augram.Core.Gamepad;
 using Augram.Core.Mapping;
 using Augram.Core.Text;
 
@@ -17,9 +18,9 @@ public static class TriggerKindExtensions
 {
     /// <summary>
     /// The dropdown's entries, in Joel's order (2026-10-09; Button after Wheel, plan 0005, the lead's order; Click before No
-    /// trigger, 2026-10-13; Drag after Button, plan 0015).
+    /// trigger, 2026-10-13; Drag after Button, plan 0015; Gamepad after the mouse's kinds, plan 0016).
     /// </summary>
-    public static IReadOnlyList<TriggerKind> All { get; } = [TriggerKind.Gesture, TriggerKind.Wheel, TriggerKind.Button, TriggerKind.Drag, TriggerKind.Click, TriggerKind.None];
+    public static IReadOnlyList<TriggerKind> All { get; } = [TriggerKind.Gesture, TriggerKind.Wheel, TriggerKind.Button, TriggerKind.Drag, TriggerKind.Click, TriggerKind.Gamepad, TriggerKind.None];
 
     /// <summary>The wheel direction choice beside the kind, in this order.</summary>
     public static IReadOnlyList<WheelDirection> Directions { get; } = [WheelDirection.Up, WheelDirection.Down];
@@ -37,12 +38,13 @@ public static class TriggerKindExtensions
         TriggerKind.Button => "Button",
         TriggerKind.Drag => "Drag",
         TriggerKind.Click => "Click",
+        TriggerKind.Gamepad => "Gamepad",
         _ => "No trigger",
     };
 
     /// <summary>
     /// The label of the header's row under While holding, in the order things happen (Joel, 2026-11-13: "While held… / then…"):
-    /// "Then press" for a button trigger, "Then wheel" for a wheel trigger, "Then drag" for a drag trigger; null for the kinds
+    /// "Then press" for a button trigger, "Then wheel" for a wheel trigger, "Then drag" for a drag trigger, "Then" for a gamepad trigger; null for the kinds
     /// that have no such row (a gesture, a click, no trigger).
     /// </summary>
     public static string? ThenLabel(this TriggerKind kind) => kind switch
@@ -50,6 +52,7 @@ public static class TriggerKindExtensions
         TriggerKind.Button => "Then press",
         TriggerKind.Wheel => "Then wheel",
         TriggerKind.Drag => "Then drag",
+        TriggerKind.Gamepad => "Then",
         _ => null,
     };
 
@@ -73,6 +76,7 @@ public static class TriggerKindExtensions
             Trigger.ButtonTrigger => TriggerKind.Button,
             Trigger.DragTrigger => TriggerKind.Drag,
             Trigger.ClickTrigger => TriggerKind.Click,
+            Trigger.GamepadTrigger => TriggerKind.Gamepad,
             _ => TriggerKind.None,
         };
     }
@@ -120,6 +124,7 @@ public static class TriggerKindExtensions
         Trigger.InputTrigger => "Choose another input.",
         Trigger.ButtonTrigger => "Change the button pressed, a button held or a key.",
         Trigger.DragTrigger => "Change the button held or a key.",
+        Trigger.GamepadTrigger => "Change the swipe or button, or what is held.",
         _ => "Change a button or a key.",
     };
 
@@ -165,6 +170,8 @@ public static class TriggerKindExtensions
                 => $"Hold {holding}, then press {button.Button}: it fires at the press, and a Remap step's key is held until either button is released.",
             Trigger.DragTrigger when trigger.Hold.Physical.Buttons().Count() == 1
                 => $"Hold {holding} and move past the drag distance: it fires there, and a Remap step's output is held until you let go. A click without moving still reaches the app.",
+            Trigger.GamepadTrigger when names == HostPlatform.MacOS => "Augram cannot read a gamepad on macOS yet, so this fires nothing here.",
+            Trigger.GamepadTrigger pad => $"{(pad.Input is GamepadInput.Swipe ? "Fires when you lift off the touchpad" : "Fires at the press")}, on the app in front, wherever the pointer is. The game sees it too: remove what Steam has bound to the same input.",
             _ => null,
         };
     }

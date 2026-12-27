@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Augram.Core.Abstractions;
 using Augram.Core.Capture;
+using Augram.Core.Gamepad;
 using Augram.Core.Gestures;
 using Augram.Core.Mapping;
 
@@ -12,7 +13,8 @@ namespace Augram.Core.Config;
 /// is <c>{ "button": "Left", "hold": { "buttons": "Right" } }</c>, the pressed button by its <see cref="MouseButton"/> name; one
 /// without a <c>hold</c> holds the stroke button, which <see cref="MappingRules"/> refuses. A drag trigger (schema 10, plan
 /// 0015) is <c>{ "drag": true, "hold": { "buttons": "Right" } }</c>, its one button in <c>hold</c>, refused the same way
-/// without one. A member of the wrong shape, a
+/// without one. A gamepad trigger (schema 11, plan 0016) is <c>{ "gamepad": { "swipe": "Down" } }</c> or
+/// <c>{ "gamepad": { "press": "DpadLeft", "held": "Create" } }</c>, with <c>"fingers": 2</c> for a two-finger swipe. A member of the wrong shape, a
 /// button name the enum lacks among them, is a format error naming it. The hold's <c>dragDistancePx</c> (schema 5, plan 0004)
 /// must be an integer; one outside 1 to
 /// <see cref="TriggerHold.MaxDragDistancePx"/> never fails a load: it is dropped with a notice and the command uses the
@@ -32,6 +34,11 @@ internal sealed partial class MappingJsonReader
         if (trigger["input"] is not null)
         {
             return Trigger.ForInput(ReadInput(trigger["input"], what));
+        }
+
+        if (trigger["gamepad"] is not null)
+        {
+            return ReadGamepad(JsonMembers.RequireObject(trigger["gamepad"], $"'gamepad' of {what}"), $"'gamepad' of {what}");
         }
 
         var hold = ReadHold(trigger, what);
@@ -60,7 +67,21 @@ internal sealed partial class MappingJsonReader
             return Trigger.ForClick(hold);
         }
 
-        throw new ConfigFormatException($"{what} must be null, {{ \"gesture\": \"<id>\" }}, {{ \"wheel\": \"Up\" | \"Down\" }}, {{ \"click\": true }}, {{ \"button\": \"Left\" }} or {{ \"drag\": true }}, each with an optional \"hold\", or {{ \"input\": {{ … }} }}.");
+        throw new ConfigFormatException($"{what} must be null, {{ \"gesture\": \"<id>\" }}, {{ \"wheel\": \"Up\" | \"Down\" }}, {{ \"click\": true }}, {{ \"button\": \"Left\" }} or {{ \"drag\": true }}, each with an optional \"hold\", {{ \"gamepad\": {{ … }} }}, or {{ \"input\": {{ … }} }}.");
+    }
+
+    private static Trigger ReadGamepad(JsonObject gamepad, string what)
+    {
+        var held = JsonMembers.OptionalFlags(gamepad, "held", GamepadButtons.None, what);
+        if (gamepad["swipe"] is not null)
+        {
+            var direction = JsonMembers.OptionalEnum(gamepad, "swipe", SwipeDirection.Up, what);
+            return Trigger.ForGamepad(new GamepadInput.Swipe(direction, JsonMembers.OptionalInt32(gamepad, "fingers", what) ?? 1), held);
+        }
+
+        return gamepad["press"] is not null
+            ? Trigger.ForGamepad(new GamepadInput.Press(JsonMembers.OptionalFlags(gamepad, "press", GamepadButtons.None, what)), held)
+            : throw new ConfigFormatException($"{what} must have a \"press\" or a \"swipe\".");
     }
 
     /// <summary>F1 combinations (schema 2): the "while holding" set; missing or null is the stroke button alone.</summary>

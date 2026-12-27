@@ -3,6 +3,7 @@ using Augram.App.Components.GesturePicker;
 using Augram.App.Components.ListEditing;
 using Augram.Core.Abstractions;
 using Augram.Core.Capture;
+using Augram.Core.Gamepad;
 using Augram.Core.Gestures;
 using Augram.Core.HoldRemaps;
 using Augram.Core.Mapping;
@@ -64,6 +65,9 @@ internal sealed partial class TriggerEditor
             case CommandTreeAction.SetTriggerButton when e.Button is { } pressed:
                 EditTrigger(command.Id, current => Trigger.ForButton(pressed, current.Hold));
                 break;
+            case CommandTreeAction.SetGamepadTrigger when e.Gamepad is { } gamepad:
+                EditTrigger(command.Id, _ => gamepad);
+                break;
             case CommandTreeAction.SetInputKind when e.InputKind is { } inputKind:
                 SetInputKind(command, inputKind);
                 break;
@@ -116,6 +120,10 @@ internal sealed partial class TriggerEditor
                 break;
             case TriggerKind.Click:
                 EditTrigger(command.Id, current => Trigger.ForClick(Held(current)));
+                break;
+            case TriggerKind.Gamepad:
+                // Plan 0016: a swipe down until Record or the Then choice says otherwise.
+                EditTrigger(command.Id, _ => Trigger.ForGamepad(new GamepadInput.Swipe(SwipeDirection.Down)));
                 break;
             case TriggerKind.Gesture:
                 _ = PickGestureAsync(command);

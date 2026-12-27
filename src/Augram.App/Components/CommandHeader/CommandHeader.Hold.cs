@@ -104,7 +104,7 @@ public sealed partial class CommandHeader
         private set => SetValue(ThenLabelProperty, value);
     }
 
-    /// <summary>Shows the row under While holding with the wheel's direction or the pressed button.</summary>
+    /// <summary>Shows the row under While holding with the wheel's direction, the pressed button or a gamepad trigger's input.</summary>
     public bool HasThenChoice
     {
         get => GetValue(HasThenChoiceProperty);
@@ -235,7 +235,7 @@ public sealed partial class CommandHeader
         IsWheelKind = isWheel;
         IsDragKind = isDrag;
         ThenLabel = TriggerKindExtensions.KindOf(trigger).ThenLabel();
-        HasThenChoice = isWheel || pressed is not null;
+        HasThenChoice = isWheel || pressed is not null || trigger is Trigger.GamepadTrigger;
         HasHoldMembers = trigger.IsBound && hold.HasMembers;
         _applying = true;
         try

@@ -92,6 +92,9 @@ public enum CommandTreeAction
     /// <summary>Change a button trigger's pressed button (plan 0005; the button choice beside the kind; <see cref="CommandTreeActionEventArgs.Button"/>).</summary>
     SetTriggerButton,
 
+    /// <summary>Set a gamepad trigger's input and what it holds (plan 0016; the pad's boxes, the Then choice and Record; <see cref="CommandTreeActionEventArgs.Gamepad"/>).</summary>
+    SetGamepadTrigger,
+
     /// <summary>Change the kind of a hold remap command's input (the header's Input dropdown; <see cref="CommandTreeActionEventArgs.InputKind"/>).</summary>
     SetInputKind,
 

@@ -323,7 +323,7 @@ public sealed partial class CommandsViewModel : StoreViewModel, IDisposable, ICo
             case CommandTreeAction.Export when e.Section is { CanExport: true } section:
                 _ = ExportAsync(section);
                 break;
-            case CommandTreeAction.SetTriggerKind or CommandTreeAction.SetTriggerHold or CommandTreeAction.SetWheelDirection or CommandTreeAction.SetTriggerButton
+            case CommandTreeAction.SetTriggerKind or CommandTreeAction.SetTriggerHold or CommandTreeAction.SetWheelDirection or CommandTreeAction.SetTriggerButton or CommandTreeAction.SetGamepadTrigger
                 or CommandTreeAction.SetInputKind or CommandTreeAction.SetInput or CommandTreeAction.SwapTrigger or CommandTreeAction.TakeTrigger:
                 _trigger.Dispatch(e);
                 break;

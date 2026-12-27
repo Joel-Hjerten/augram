@@ -54,7 +54,7 @@ internal sealed class CommandExecutor : IDisposable
             {
                 FullMode = BoundedChannelFullMode.DropOldest,
                 SingleReader = true,
-                SingleWriter = true,
+                SingleWriter = false, // the engine worker and the gamepad's reader
                 AllowSynchronousContinuations = false,
             },
             dropped => _log.Warning(LogSources.Execution, "Execution queue full", ("dropped", dropped.Trigger.Describe()), ("capacity", QueueCapacity)));
@@ -73,7 +73,7 @@ internal sealed class CommandExecutor : IDisposable
         }
     }
 
-    /// <summary>Called on the engine worker only; never blocks. After <see cref="Stop"/> the request is dropped with a Debug line.</summary>
+    /// <summary>Called on the engine worker and the gamepad's reader; never blocks. After <see cref="Stop"/> the request is dropped with a Debug line.</summary>
     public void Enqueue(ExecutionRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -138,7 +138,7 @@ internal sealed class CommandExecutor : IDisposable
             return;
         }
 
-        var target = _windows.WindowAt(request.Start.X, request.Start.Y);
+        var target = request.AtForeground ? _windows.Foreground() : _windows.WindowAt(request.Start.X, request.Start.Y);
         var resolution = CommandResolver.Resolve(_mapping(), target, request.Trigger, _platform);
         if (request.Draft is { } draft)
         {

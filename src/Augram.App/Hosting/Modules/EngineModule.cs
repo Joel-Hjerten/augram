@@ -73,6 +73,8 @@ public static class EngineModule
         services.AddSingleton<IKeyCapture>(sp => new EngineKeyCapture(sp.GetRequiredService<EngineHost>(), marshal));
         // Detect-to-assign for a hold remap command's buttons (plan 0002 step 4).
         services.AddSingleton<IButtonCapture>(sp => new EngineButtonCapture(sp.GetRequiredService<EngineHost>(), marshal));
+        // Record for a gamepad trigger (plan 0016).
+        services.AddSingleton<IGamepadCapture>(sp => new EngineGamepadCapture(sp.GetRequiredService<EngineHost>(), marshal));
         return services;
     }
 
@@ -152,6 +154,7 @@ public static class EngineModule
             Clipboard = sp.GetRequiredService<IClipboard>(),
             Layouts = sp.GetRequiredService<IKeyboardLayouts>(),
             Apps = sp.GetRequiredService<IAppActivator>(),
+            Gamepad = sp.GetRequiredService<IGamepadSource>(),
             AppWindow = sp.GetRequiredService<MainWindowOpener>(),
             Mapping = () => mapping.Current,
             Intercept = training is null ? null : e => training.TryConsume(e),

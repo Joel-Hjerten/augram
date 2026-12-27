@@ -25,6 +25,9 @@ public static class LogSources
     /// <summary>Augram files written by Export (F8).</summary>
     public const string Export = "export";
 
+    /// <summary>The gamepad reader: connected, gone, why it is open (plan 0016).</summary>
+    public const string Gamepad = "gamepad";
+
     /// <summary>Hold remaps (F9): whether the foreground is watched for them, each hold and its tap, rollovers, outputs pressed and released, failed injections.</summary>
     public const string Hold = "hold";
 
@@ -63,5 +66,5 @@ public static class LogSources
 
     /// <summary>Every source above, in alphabetical order; the Diagnostics › Log source filter lists these.</summary>
     public static IReadOnlyList<string> All { get; } =
-        [App, Capture, Config, Engine, Execution, Export, Hold, Hook, Ignore, Import, Log, Overlay, Recognition, Startup, Steps, Sync, Training, Window];
+        [App, Capture, Config, Engine, Execution, Export, Gamepad, Hold, Hook, Ignore, Import, Log, Overlay, Recognition, Startup, Steps, Sync, Training, Window];
 }

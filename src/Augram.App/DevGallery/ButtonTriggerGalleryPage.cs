@@ -10,6 +10,7 @@ using Augram.App.Dialogs;
 using Augram.App.ViewModels.Commands;
 using Augram.Core.Abstractions;
 using Augram.Core.Capture;
+using Augram.Core.Gamepad;
 using Augram.Core.Gestures;
 using Augram.Core.Mapping;
 using Augram.Core.Steps.Remap;
@@ -64,6 +65,11 @@ public static class ButtonTriggerGalleryPage
         new Section("Close window (a gesture) changed to Drag: no button to keep, the draft waits for the one to hold",
         [
             new CustomField("Close window", () => Header("Close window", item => new(CommandTreeAction.SetTriggerKind, command: item, kind: TriggerKind.Drag))),
+        ]),
+        new Section("Back changed to Gamepad (plan 0016): the pad's buttons under While holding, then a swipe or a button, with Record",
+        [
+            new CustomField("Swipe", () => Header("Back", item => new(CommandTreeAction.SetTriggerKind, command: item, kind: TriggerKind.Gamepad))),
+            new CustomField("Create + D-pad left", () => Header("Back", item => new(CommandTreeAction.SetGamepadTrigger, command: item, gamepad: Trigger.ForGamepad(new GamepadInput.Press(GamepadButtons.DpadLeft), GamepadButtons.Create)))),
         ]),
         new Section("The Remap form on a drag trigger: Button only, Left with Space held",
         [

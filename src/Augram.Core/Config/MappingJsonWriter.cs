@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Augram.Core.Abstractions;
+using Augram.Core.Gamepad;
 using Augram.Core.Mapping;
 using Augram.Core.Steps;
 
@@ -189,6 +190,10 @@ internal static partial class MappingJsonWriter
                 writer.WriteStartObject("trigger");
                 writer.WriteBoolean("drag", true);
                 break;
+            case Trigger.GamepadTrigger pad:
+                writer.WriteStartObject("trigger");
+                WriteGamepad(writer, pad);
+                break;
             case Trigger.InputTrigger input:
                 writer.WriteStartObject("trigger");
                 WriteInput(writer, input.Input);
@@ -199,6 +204,33 @@ internal static partial class MappingJsonWriter
         }
 
         WriteHold(writer, trigger.Hold);
+        writer.WriteEndObject();
+    }
+
+    /// <summary>Schema 11 (plan 0016): <c>"gamepad": { "swipe": "Down" }</c> or <c>{ "press": "DpadLeft", "held": "Create" }</c>; one finger and nothing held are left out.</summary>
+    private static void WriteGamepad(Utf8JsonWriter writer, Trigger.GamepadTrigger trigger)
+    {
+        writer.WriteStartObject("gamepad");
+        switch (trigger.Input)
+        {
+            case GamepadInput.Press press:
+                writer.WriteString("press", press.Button.ToString());
+                break;
+            case GamepadInput.Swipe swipe:
+                writer.WriteString("swipe", swipe.Direction.ToString());
+                if (swipe.Fingers != 1)
+                {
+                    writer.WriteNumber("fingers", swipe.Fingers);
+                }
+
+                break;
+        }
+
+        if (trigger.Held != GamepadButtons.None)
+        {
+            writer.WriteString("held", trigger.Held.ToString());
+        }
+
         writer.WriteEndObject();
     }
 

@@ -27,6 +27,9 @@ internal sealed record ExecutionRequest(PressedTrigger Trigger, CapturePoint Sta
     /// <summary>The hold remap's name ("Space") for the log, with <see cref="HoldCommand"/>.</summary>
     public string? HoldRemapName { get; init; }
 
+    /// <summary>A gamepad trigger (plan 0016): the pad has no pointer, so the target is the app in front, not the window under <see cref="Start"/>.</summary>
+    public bool AtForeground { get; init; }
+
     /// <summary>
     /// For the log: the recognised gesture's name ("Shift + gesture '/Down'") when there is one, "Space + W" for a hold remap's
     /// input, else the trigger's own phrase ("Right + wheel up").

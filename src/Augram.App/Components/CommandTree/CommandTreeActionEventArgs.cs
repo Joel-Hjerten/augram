@@ -25,8 +25,10 @@ public sealed class CommandTreeActionEventArgs : EventArgs
         InputKind? inputKind = null,
         HoldInput? input = null,
         MouseButton? button = null,
-        HostPlatform? platform = null)
+        HostPlatform? platform = null,
+        Trigger.GamepadTrigger? gamepad = null)
     {
+        Gamepad = gamepad;
         Platform = platform;
         Hold = hold;
         Wheel = wheel;
@@ -66,6 +68,9 @@ public sealed class CommandTreeActionEventArgs : EventArgs
 
     /// <summary>The pressed button a <see cref="CommandTreeAction.SetTriggerButton"/> asks for (plan 0005).</summary>
     public MouseButton? Button { get; }
+
+    /// <summary>The trigger a <see cref="CommandTreeAction.SetGamepadTrigger"/> asks for (plan 0016).</summary>
+    public Trigger.GamepadTrigger? Gamepad { get; }
 
     /// <summary>The side a <see cref="CommandTreeAction.ShowStepsFor"/> asks to show (plan 0010).</summary>
     public HostPlatform? Platform { get; }

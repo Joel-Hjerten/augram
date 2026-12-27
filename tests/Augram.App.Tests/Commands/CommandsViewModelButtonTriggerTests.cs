@@ -342,7 +342,7 @@ public sealed class CommandsViewModelButtonTriggerTests
     }
 
     /// <summary>The test mapping's Global group with <paramref name="commands"/> added to Media (a 10 ms wait each), and no undo history.</summary>
-    private static (CommandsViewModel Vm, MappingStore Store) GlobalWith(params (string Name, Trigger Trigger)[] commands)
+    internal static (CommandsViewModel Vm, MappingStore Store) GlobalWith(params (string Name, Trigger Trigger)[] commands)
         => Global([.. commands.Select(command => (command.Name, command.Trigger, new IStep[] { new DelayStep(10) }))]);
 
     /// <summary>The test mapping's Global group with one command in Media with <paramref name="steps"/>, and no undo history.</summary>

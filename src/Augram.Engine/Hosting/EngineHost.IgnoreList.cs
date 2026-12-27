@@ -44,6 +44,7 @@ public sealed partial class EngineHost
         if (Volatile.Read(ref _disposed) == 0)
         {
             _ignoreWatch?.Wake();
+            _gamepad?.Refresh();
         }
     }
 

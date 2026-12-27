@@ -1,5 +1,6 @@
 using Augram.Core.Abstractions;
 using Augram.Core.Capture;
+using Augram.Core.Gamepad;
 using Augram.Core.Gestures;
 using Augram.Core.HoldRemaps;
 
@@ -359,6 +360,12 @@ public static class MappingRules
             {
                 throw new MappingValidationException($"'{command.Name}' must hold exactly one button: a drag trigger drags one button, as Right in Right + drag.");
             }
+        }
+
+        // Plan 0016: only a hand-edited file can name no button, several, or three fingers; the editor offers GamepadInput.All.
+        if (trigger is Trigger.GamepadTrigger { Input: var input } && !GamepadInput.All.Contains(input))
+        {
+            throw new MappingValidationException($"'{command.Name}' needs one gamepad button, or a swipe with one or two fingers.");
         }
 
         if (trigger.IsBound && !trigger.Hold.HasAnchor)

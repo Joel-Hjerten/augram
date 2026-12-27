@@ -54,6 +54,7 @@ internal sealed class EngineHarness : IDisposable
                 SystemEvents = SystemEvents,
                 Windows = Windows,
                 WindowOperations = WindowOperations,
+                Gamepad = Gamepad,
                 Mapping = mapping is null ? null : () => Mapping!,
                 Intercept = intercept,
             },
@@ -84,6 +85,9 @@ internal sealed class EngineHarness : IDisposable
     public RecognitionLog RecognitionLog { get; } = new();
 
     public HealthRegistry Health { get; } = new();
+
+    /// <summary>The pad of the Gamepad triggers (plan 0016); nothing is connected until a test sends a report.</summary>
+    public FakeGamepadSource Gamepad { get; } = new();
 
     public FakeWindowSystem Windows { get; } = new();
 

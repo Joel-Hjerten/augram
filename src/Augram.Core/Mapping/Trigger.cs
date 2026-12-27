@@ -1,5 +1,6 @@
 using Augram.Core.Abstractions;
 using Augram.Core.Capture;
+using Augram.Core.Gamepad;
 using Augram.Core.Gestures;
 using Augram.Core.HoldRemaps;
 using Augram.Core.Steps.Hotkey;
@@ -12,10 +13,11 @@ namespace Augram.Core.Mapping;
 /// "Shift + gesture", "Right + wheel up", "Shift + click" (SP.net's no-gesture action, fired at the stroke button's release),
 /// a bare "click" (Joel, 2026-10-13: the stroke button clicked holding nothing else, so a middle click can open Mission Control),
 /// "Right + Left" (<see cref="ButtonTrigger"/>, plan 0005: fired at Left's press while Right is held), "Right + drag"
-/// (<see cref="DragTrigger"/>, plan 0015: fired when held-back Right moves past its drag distance); or, for a command under a
+/// (<see cref="DragTrigger"/>, plan 0015: fired when held-back Right moves past its drag distance), a gamepad's button or
+/// touchpad swipe (<see cref="GamepadTrigger"/>, plan 0016: "Create + D-pad left", "swipe down"); or, for a command under a
 /// hold remap (F9, plan 0002), the <see cref="InputTrigger"/> that fires it while the hold key is held. A closed set of records
 /// with value equality; <see cref="Overlaps"/> is the A7 rule ("bound twice in this group", per hold remap for an input) and a
-/// <see cref="PressedTrigger"/> says whether a press fires it (never an input). The constructor is private: the seven nested
+/// <see cref="PressedTrigger"/> says whether a press fires it (never an input). The constructor is private: the eight nested
 /// records are the whole set.
 /// </summary>
 public abstract record Trigger
@@ -79,6 +81,16 @@ public abstract record Trigger
         return new ClickTrigger { Hold = hold.Normalised(strokeRequired: true) };
     }
 
+    /// <summary>
+    /// A gamepad trigger (plan 0016): <paramref name="input"/> while exactly <paramref name="held"/> is down on the pad. A pressed
+    /// button is never a member of its own set (dropped here).
+    /// </summary>
+    public static GamepadTrigger ForGamepad(GamepadInput input, GamepadButtons held = GamepadButtons.None)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return new(input, held & GamepadButtonsExtensions.All & ~(input is GamepadInput.Press press ? press.Button : GamepadButtons.None));
+    }
+
     /// <summary>The trigger of a command under a hold remap: <paramref name="input"/> in its stored form, holding nothing else.</summary>
     public static InputTrigger ForInput(HoldInput input)
     {
@@ -96,7 +108,8 @@ public abstract record Trigger
     /// <summary>
     /// The same kind with another set: a click stays a click (a bare one when nothing else is held); no trigger stays unbound
     /// with the stroke button alone and becomes a click trigger once <paramref name="hold"/> holds something besides it (the
-    /// editor's "No trigger" with a key ticked); an input holds nothing (its hold key is what is held), so it stays as it is.
+    /// editor's "No trigger" with a key ticked); an input holds nothing (its hold key is what is held), so it stays as it is, and so
+    /// does a gamepad trigger (what it holds is on the pad).
     /// </summary>
     public Trigger WithHold(TriggerHold hold)
     {
@@ -106,6 +119,7 @@ public abstract record Trigger
             NoTrigger => hold.Normalised(strokeRequired: true).IsDefault ? None : ForClick(hold),
             ClickTrigger => ForClick(hold),
             InputTrigger input => ForInput(input.Input),
+            GamepadTrigger pad => ForGamepad(pad.Input, pad.Held),
             ButtonTrigger button => ForButton(button.Button, hold),
             _ => this with { Hold = hold.Normalised(NeedsStroke) },
         };
@@ -126,6 +140,7 @@ public abstract record Trigger
             InputTrigger input => other is InputTrigger o && o.Input == input.Input,
             ButtonTrigger button => other is ButtonTrigger o && o.Button == button.Button,
             DragTrigger => other is DragTrigger,
+            GamepadTrigger pad => other is GamepadTrigger o && o.Input == pad.Input && o.Held == pad.Held,
             _ => other is NoTrigger,
         };
     }
@@ -205,6 +220,20 @@ public abstract record Trigger
 
         /// <summary>"Left + Right", "wheel up", "W".</summary>
         public override string KindPhrase => Input.Describe();
+    }
+
+    /// <summary>
+    /// A gamepad's button pressed or its touchpad swiped (<see cref="Input"/>) while exactly <see cref="Held"/> is down on the pad
+    /// (plan 0016, Joel 2026-12-27: Alt+Tab out of a game with a swipe). What it holds is on the pad, so <see cref="Hold"/> stays
+    /// the default and means nothing, and the held buttons are part of the kind (<see cref="IsSameKind"/>). It fires on the app
+    /// in front, not the window under the pointer (the engine's <c>GamepadWatch</c>), and reads the same on both platforms.
+    /// </summary>
+    public sealed record GamepadTrigger(GamepadInput Input, GamepadButtons Held) : Trigger
+    {
+        public override bool NeedsStroke => false;
+
+        /// <summary>"swipe down", "Create + D-pad left".</summary>
+        public override string KindPhrase => string.Join(" + ", [.. Held.Buttons().Select(button => button.Label()), Input.Describe()]);
     }
 
     public sealed record NoTrigger : Trigger

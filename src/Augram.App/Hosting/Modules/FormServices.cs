@@ -39,6 +39,7 @@ public static class FormServices
             WindowSystem = services.GetRequiredService<IWindowSystem>(),
             KeyCapture = engineRuns ? services.GetRequiredService<IKeyCapture>() : null,
             ButtonCapture = engineRuns ? services.GetRequiredService<IButtonCapture>() : null,
+            GamepadCapture = engineRuns ? services.GetRequiredService<IGamepadCapture>() : null,
             KeyboardLayouts = layouts,
         };
         app.Resources[ComponentPorts.ResourceKey] = ports;

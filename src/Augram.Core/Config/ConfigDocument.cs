@@ -14,9 +14,9 @@ public sealed record ConfigDocument
 {
     /// <summary>
     /// The version this build writes and the highest it can read. Each bump, its date, what it added and why an older build
-    /// must refuse the file: <c>Config/README.md</c>, "Schema history" (10: drag triggers and a Remap button output's held key, plan 0015).
+    /// must refuse the file: <c>Config/README.md</c>, "Schema history" (11: gamepad triggers, plan 0016).
     /// </summary>
-    public const int CurrentSchemaVersion = 10;
+    public const int CurrentSchemaVersion = 11;
 
     public ConfigDocument(int schemaVersion = CurrentSchemaVersion, Settings? settings = null, IReadOnlyList<Gesture>? gestures = null)
     {

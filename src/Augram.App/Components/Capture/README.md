@@ -1,6 +1,6 @@
 # Capture
 
-Controls that take input from the whole system through a port, falling back to their own window without the engine (`--no-engine`). The ports come from `ComponentPorts` unless the control's own property is set (tests, gallery); the engine adapters (`EngineKeyCapture`, `EngineButtonCapture`) live in `Hosting/`. Gallery page: "Capture fields".
+Controls that take input from the whole system through a port, falling back to their own window without the engine (`--no-engine`). The ports come from `ComponentPorts` unless the control's own property is set (tests, gallery); the engine adapters (`EngineKeyCapture`, `EngineButtonCapture`, `EngineGamepadCapture`) live in `Hosting/`. Gallery page: "Capture fields".
 
 | Type | Job |
 |---|---|
@@ -9,8 +9,9 @@ Controls that take input from the whole system through a port, falling back to t
 | `CaptureWindowWatch`, `AvaloniaKeyMap` | What a capturing field watches on its window (presses outside, deactivation, and the window's keys in the fallback), and Avalonia keys to Core's. |
 | `ModifierToggle` | A modifier's check box with its "R" (right-hand) toggle. |
 | `HotkeyChoices` | The editors step forms put beside the field: `Keys` (every key by its name here), `ModifierToggle(flag, …)`, `HeldKeys(…)` (a row of modifier boxes), `Modifiers` in press order. The Hotkey, Remap and Scroll forms use it; no form builds these itself. |
-| `IKeyCapture`, `IButtonCapture` | The ports; `Begin` returns null when nothing can capture. |
+| `IKeyCapture`, `IButtonCapture`, `IGamepadCapture` | The ports; `Begin` returns null when nothing can capture. |
 | `ButtonDetector` | Detect-to-assign for a mouse button (a hold remap command's Add button…): the next press anywhere (the engine) or on its window (fallback, the press marked handled); gives up after 5 s and says so. |
+| `GamepadRecording` | The header's Record for a gamepad trigger (plan 0016): the next combination or swipe on the pad; gives up after 10 s and says so. No fallback without the engine: a window has no pad of its own. |
 
 ## Hotkey capture (F5)
 

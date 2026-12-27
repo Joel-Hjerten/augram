@@ -64,10 +64,11 @@ public sealed class ButtonTriggerGalleryTests
 
         var all = form.GetVisualDescendants().OfType<CommandHeader>().ToList();
 
-        // Plan 0015: then Zoom in's wheel card, Back changed to Drag, and a gesture's Drag draft.
-        Assert.Equal(["Zoom in", "Back", "Close window"], all.Skip(3).Select(header => header.NameText));
-        Assert.Equal(["Then wheel", null, null], all.Skip(3).Select(header => header.ThenLabel is { } then && header.HasThenChoice ? then : null));
-        Assert.Equal([false, true, true], all.Skip(3).Select(header => header.IsDragKind));
+        // Plan 0015: then Zoom in's wheel card, Back changed to Drag, and a gesture's Drag draft; plan 0016: Back as a swipe and as Create + D-pad left.
+        Assert.Equal(["Zoom in", "Back", "Close window", "Back", "Back"], all.Skip(3).Select(header => header.NameText));
+        Assert.Equal(["Then wheel", null, null, "Then", "Then"], all.Skip(3).Select(header => header.ThenLabel is { } then && header.HasThenChoice ? then : null));
+        Assert.Equal([false, true, true, false, false], all.Skip(3).Select(header => header.IsDragKind));
+        Assert.Equal([false, false, false, true, true], all.Skip(3).Select(header => header.IsGamepadKind));
         var headers = all.Take(3).ToList();
         Assert.Equal(["Magnifier", "Magnifier", "Back"], headers.Select(header => header.NameText));
         Assert.All(headers, header => Assert.True(header.IsButtonKind));

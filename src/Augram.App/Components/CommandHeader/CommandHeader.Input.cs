@@ -146,6 +146,7 @@ public sealed partial class CommandHeader
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        _gamepadRecording?.Stop();
         _detector?.Stop();
     }
 

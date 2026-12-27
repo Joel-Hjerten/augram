@@ -9,7 +9,7 @@ namespace Augram.App.Components.CommandHeader;
 
 /// <summary>
 /// Lookless header of the selected command (F5a, F3 "gesture picker from the command editor"): the
-/// name, a trigger-kind dropdown (<c>PART_TriggerKind</c>: Gesture / Wheel / Button / No trigger; the wheel's direction and the
+/// name, a trigger-kind dropdown (<c>PART_TriggerKind</c>: Gesture / Wheel / Button / Drag / Click / Gamepad / No trigger; a gamepad trigger's rows are <c>CommandHeader.Gamepad.cs</c>, the wheel's direction and the
 /// "While holding" boxes are <c>CommandHeader.Hold.cs</c>, a button trigger's pressed button <c>CommandHeader.Button.cs</c>),
 /// for a gesture a glyph button (<c>PART_PickGesture</c>) that asks the host to open the Select Gesture
 /// picker, and a Category dropdown (<c>PART_Category</c>) when the item offers categories
@@ -178,6 +178,7 @@ public sealed partial class CommandHeader : TemplatedControl
         FindDragDistanceParts(e);
         FindExclusionRowParts(e);
         FindInputParts(e);
+        FindGamepadParts(e);
         FindConflictParts(e);
         FindUseOnParts(e);
         Apply();
@@ -227,6 +228,7 @@ public sealed partial class CommandHeader : TemplatedControl
         ApplyDragDistance();
         ApplyExclusionRows();
         ApplyInput();
+        ApplyGamepad();
         var choices = item?.Categories ?? [];
         _category?.Show([.. choices.Select(choice => choice.Name)], item is null ? -1 : IndexOfCategory(item));
     }

@@ -791,7 +791,7 @@
                         </WrapPanel>
                       </DockPanel>
                       <!-- F1 combinations (Joel, 2026-10-09): the buttons, then the keys (Ctrl / Alt / Shift / Win, Opt and Cmd on a Mac), then when they must go down. -->
-                      <DockPanel HorizontalSpacing="{StaticResource Space.M}" IsVisible="{TemplateBinding IsInputCommand, Converter={x:Static BoolConverters.Not}}">
+                      <DockPanel HorizontalSpacing="{StaticResource Space.M}" IsVisible="{TemplateBinding ShowsHold}">
                         <TextBlock DockPanel.Dock="Left" Classes="bench-label bench-label-column wrap-label" Text="While holding" />
                         <WrapPanel ItemSpacing="{StaticResource Space.M}" LineSpacing="{StaticResource Space.S}">
                           <CheckBox Name="PART_HoldStroke" Classes="toggle-option" Content="Stroke button" />
@@ -802,7 +802,7 @@
                           <CheckBox Name="PART_HoldX2" Classes="toggle-option" Content="X2" />
                         </WrapPanel>
                       </DockPanel>
-                      <DockPanel HorizontalSpacing="{StaticResource Space.M}" IsVisible="{TemplateBinding IsInputCommand, Converter={x:Static BoolConverters.Not}}">
+                      <DockPanel HorizontalSpacing="{StaticResource Space.M}" IsVisible="{TemplateBinding ShowsHold}">
                         <TextBlock DockPanel.Dock="Left" Classes="bench-label bench-label-column wrap-label" Text="" />
                         <WrapPanel ItemSpacing="{StaticResource Space.M}" LineSpacing="{StaticResource Space.S}">
                           <CheckBox Name="PART_KeyControl" Classes="toggle-option" />
@@ -812,6 +812,11 @@
                           <ComboBox Name="PART_Capture" Classes="field-editor" IsVisible="{TemplateBinding HasHoldMembers}" />
                         </WrapPanel>
                       </DockPanel>
+                      <!-- Plan 0016: a gamepad trigger holds the pad's buttons instead of the mouse's and the keys; the boxes are made in code. -->
+                      <DockPanel HorizontalSpacing="{StaticResource Space.M}" IsVisible="{TemplateBinding IsGamepadKind}">
+                        <TextBlock DockPanel.Dock="Left" Classes="bench-label bench-label-column wrap-label" Text="While holding" />
+                        <WrapPanel Name="PART_GamepadHeld" ItemSpacing="{StaticResource Space.M}" LineSpacing="{StaticResource Space.S}" />
+                      </DockPanel>
                       <!-- The card reads in the order things happen (Joel, 2026-11-13: "While held… / then…"): under While holding, Then wheel [Up/Down] or
                            Then press [Left…X2] (plan 0005: a button trigger's pressed button; the buttons held are the While holding boxes). A drag trigger's
                            Then drag is the drag distance row below. -->
@@ -820,8 +825,18 @@
                         <WrapPanel ItemSpacing="{StaticResource Space.M}" LineSpacing="{StaticResource Space.S}">
                           <ComboBox Name="PART_WheelDirection" Classes="field-editor" IsVisible="{TemplateBinding IsWheelKind}" />
                           <ComboBox Name="PART_TriggerButton" Classes="field-editor" IsVisible="{TemplateBinding IsButtonKind}" />
+                          <ComboBox Name="PART_GamepadInput" Classes="field-editor" IsVisible="{TemplateBinding IsGamepadKind}" />
+                          <Button Name="PART_RecordGamepad"
+                                  Classes="toolbar"
+                                  Content="Record"
+                                  IsVisible="{TemplateBinding IsGamepadKind}"
+                                  IsEnabled="{TemplateBinding IsRecordingGamepad, Converter={x:Static BoolConverters.Not}}"
+                                  ToolTip.Tip="Then swipe on the gamepad's touchpad, or press the buttons together: what is held and what fires are filled in." />
                         </WrapPanel>
                       </DockPanel>
+                      <TextBlock Classes="bench-note"
+                                 Text="{TemplateBinding GamepadStatus}"
+                                 IsVisible="{TemplateBinding GamepadStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       <!-- Plan 0004: how far a held-back button's press (Right in Right + wheel) may move before it goes to the app as a drag; the Options value or the command's own.
                            Plan 0015: for a drag trigger it is the Then drag row, the distance that fires it, and its choices wait for the button to hold. -->
                       <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.M}" IsVisible="{TemplateBinding ShowsDragDistanceRow}">
