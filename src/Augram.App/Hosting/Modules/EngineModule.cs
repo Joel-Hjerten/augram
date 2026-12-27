@@ -190,7 +190,8 @@ public static class EngineModule
             current.General.StrokeButton,
             current.Capture,
             current.General.IgnoreKey,
-            current.General.Enabled);
+            current.General.Enabled,
+            WirelessSwipes: current.General.WirelessSwipes);
         return new EngineHost(BuildPorts(sp), () => gestures.All, () => settings.Current.Recognition, initial);
     }
 }

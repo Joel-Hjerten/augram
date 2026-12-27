@@ -29,14 +29,21 @@ public static class OptionsScreen
     public const string StartAtLoginNoteHelp =
         "Start at login was changed outside Augram, or the system has not accepted it yet. When Augram starts it follows a switch-off made there; ticking Start at login turns it on again.";
     public const string AboutTitle = "About";
+    public const string GamepadTitle = "Gamepad";
+    public const string WirelessSwipesLabel = "Wireless swipes";
+    public const string WirelessSwipesHelp =
+        "Lets swipe commands work while a DualSense is connected over Bluetooth. On a cable they always work, and button combinations work either way.";
+    public const string WirelessSwipesWarningLabel = "Warning";
+    public const string WirelessSwipesWarning =
+        "Some games stop responding to a wireless controller while this is on; Trails of Cold Steel III does. To get it back: turn this off, hold PS for about 10 seconds until the light goes out, then press PS.";
     public const string IgnoreKeysHelp = "Hold any ticked key when you press the stroke button to use the button normally, with no gesture.";
     public const string MenuBarIconHelp = "The app icon in colour instead of the single-colour shape macOS tints for light and dark menu bars.";
 
-    /// <summary>Options › General: the stroke button, ignore keys, start at login, the macOS menu-bar icon, the config folder.</summary>
+    /// <summary>Options › General: the stroke button, ignore keys, start at login, the macOS menu-bar icon, the config folder; then Gamepad (Windows).</summary>
     public static ScreenDeclaration DeclareGeneral(AppSettingsViewModel vm)
     {
         ArgumentNullException.ThrowIfNull(vm);
-        return SubTab(GeneralTitle, [GeneralSection(vm)]);
+        return SubTab(GeneralTitle, Hosting.Startup.AppState.HasGamepad ? [GeneralSection(vm), GamepadSection(vm)] : [GeneralSection(vm)]);
     }
 
     /// <summary>Options › Strokes: Capture, then Recognition.</summary>
@@ -150,6 +157,13 @@ public static class OptionsScreen
         new TextField("Config folder",
             new DelegateBinding<string>(() => vm.ConfigFolder, owner: vm),
             "Settings, gestures and logs live here; change it via the --config-folder <path> argument."),
+    ]);
+
+    /// <summary>Wireless swipes and what they cost, in plain text and always there: it must be read before the switch is turned on (plan 0016).</summary>
+    private static Section GamepadSection(AppSettingsViewModel vm) => new(GamepadTitle,
+    [
+        new ToggleField(WirelessSwipesLabel, new DelegateBinding<bool>(() => vm.WirelessSwipes, v => vm.WirelessSwipes = v, vm), WirelessSwipesHelp),
+        new NoteField(WirelessSwipesWarningLabel, WirelessSwipesWarning),
     ]);
 
     private static Section CaptureSection(AppSettingsViewModel vm) => new("Capture",

@@ -3,7 +3,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Augram.Platform.Windows.Interop;
 
-/// <summary>What <c>Gamepad/DualSenseSource</c> needs (plan 0016): the HID devices present, and one opened to read.</summary>
+/// <summary>What <c>Gamepad/DualSenseSource</c> needs (plan 0016): the HID devices present, one opened to read, and the one request a wireless pad gets.</summary>
 internal static partial class NativeMethods
 {
     public const uint CmGetDeviceInterfaceListPresent = 0;
@@ -23,4 +23,9 @@ internal static partial class NativeMethods
 
     [LibraryImport("kernel32.dll", EntryPoint = "CreateFileW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
     public static partial SafeFileHandle CreateFile(string name, uint access, uint share, nint security, uint disposition, uint flags, nint template);
+
+    /// <summary>Reads a feature report into <paramref name="report"/>, whose first byte names it. On a handle opened without <see cref="FileFlagOverlapped"/>.</summary>
+    [LibraryImport("hid.dll", EntryPoint = "HidD_GetFeature", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool HidGetFeature(SafeFileHandle device, [In, Out] byte[] report, int length);
 }

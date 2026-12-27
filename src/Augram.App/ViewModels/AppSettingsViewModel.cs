@@ -65,6 +65,13 @@ public sealed class AppSettingsViewModel : ObservableObject, IDisposable
         set => _state.ColourMenuBarIcon = value;
     }
 
+    /// <summary>Windows: switch a wireless DualSense so its touchpad can be read (plan 0016); the warning beside it says what that costs.</summary>
+    public bool WirelessSwipes
+    {
+        get => Current.General.WirelessSwipes;
+        set => Apply(s => s with { General = s.General with { WirelessSwipes = value } });
+    }
+
     /// <summary>False in a development build: Options shows the toggle disabled, with why (<see cref="AppState.CanChangeStartAtLogin"/>).</summary>
     public bool CanChangeStartAtLogin => _state.CanChangeStartAtLogin;
 

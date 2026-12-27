@@ -9,9 +9,11 @@ using Augram.Platform.Windows.Interop;
 namespace Augram.Platform.Windows.Gamepad;
 
 /// <summary>
-/// <see cref="IGamepadSource"/> over a wired DualSense's HID reports (plan 0016): the first one found, opened shared and
-/// read-only, so the game and Steam keep it and nothing is written to it. While none is connected it looks again every
-/// <see cref="SearchInterval"/>, one call that opens nothing. The pad reports 250 times a second; only a report whose buttons
+/// <see cref="IGamepadSource"/> over a DualSense's HID reports (plan 0016): the first one found, a wired one before a wireless
+/// one, opened shared and read-only, so the game and Steam keep it and nothing is written to it. A wireless pad starts without
+/// its touchpad; only when the listener asks for that is it asked, once per connection, for the report that has it
+/// (<c>docs/learnings/0009-dualsense-over-bluetooth.md</c>: what that costs). While none is connected it looks again every
+/// <see cref="SearchInterval"/>, one call that opens nothing. The pad reports 250 times a second (680 wireless); only a report whose buttons
 /// or touches changed goes on. A pad that cannot be opened (HidHide hiding it from Augram, say) is logged once, not per try.
 /// </summary>
 [SupportedOSPlatform("windows")]
@@ -27,13 +29,13 @@ public sealed class DualSenseSource : IGamepadSource
         _log = log;
     }
 
-    public IDisposable Listen(Action<GamepadState?> report)
+    public IDisposable Listen(Action<GamepadState?> report, bool wirelessTouch)
     {
         ArgumentNullException.ThrowIfNull(report);
-        return new Listener(_log, report);
+        return new Listener(_log, report, wirelessTouch);
     }
 
-    /// <summary>The path of the first wired DualSense present, or null.</summary>
+    /// <summary>The path of the DualSense to read (<see cref="DualSensePath.Choose"/>), or null when none is present.</summary>
     internal static string? Find()
     {
         const uint present = NativeMethods.CmGetDeviceInterfaceListPresent;
@@ -46,7 +48,7 @@ public sealed class DualSenseSource : IGamepadSource
         var buffer = new char[length];
         return NativeMethods.CmGetDeviceInterfaceList(NativeMethods.HidInterface, 0, buffer, length, present) != 0
             ? null
-            : new string(buffer).Split('\0', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(DualSensePath.IsWired);
+            : DualSensePath.Choose(new string(buffer).Split('\0', StringSplitOptions.RemoveEmptyEntries));
     }
 
     /// <summary>One listening: a thread-pool loop until disposed; reads are overlapped, so disposing ends one that waits.</summary>
@@ -56,14 +58,16 @@ public sealed class DualSenseSource : IGamepadSource
 
         private readonly IEventLog _log;
         private readonly Action<GamepadState?> _report;
+        private readonly bool _wirelessTouch;
         private readonly CancellationTokenSource _stopping = new();
         private readonly Task _loop;
         private string? _refused;
 
-        public Listener(IEventLog log, Action<GamepadState?> report)
+        public Listener(IEventLog log, Action<GamepadState?> report, bool wirelessTouch)
         {
             _log = log;
             _report = report;
+            _wirelessTouch = wirelessTouch;
             _loop = Task.Run(RunAsync);
         }
 
@@ -117,8 +121,11 @@ public sealed class DualSenseSource : IGamepadSource
             }
 
             _refused = null;
-            _log.Info(LogSources.Gamepad, "Gamepad connected", ("device", path));
-            var buffer = new byte[DualSenseReport.UsbLength];
+            var wireless = DualSensePath.IsWireless(path);
+            _log.Info(LogSources.Gamepad, "Gamepad connected", ("wireless", wireless), ("device", path));
+            var buffer = new byte[DualSenseReport.WirelessLength];
+            var toAsk = _wirelessTouch;
+            var nextSearch = Environment.TickCount64 + (long)SearchInterval.TotalMilliseconds;
             GamepadState? last = null;
             try
             {
@@ -126,10 +133,34 @@ public sealed class DualSenseSource : IGamepadSource
                 while (true)
                 {
                     var read = await stream.ReadAsync(buffer, _stopping.Token).ConfigureAwait(false);
-                    if (DualSenseReport.TryRead(buffer.AsSpan(0, read), last?.Buttons ?? GamepadButtons.None, out var state) && state != last)
+                    if (DualSenseReport.TryRead(buffer.AsSpan(0, read), wireless, last?.Buttons ?? GamepadButtons.None, out var state) && state != last)
                     {
                         last = state;
                         _report(state);
+                    }
+
+                    if (!wireless)
+                    {
+                        continue;
+                    }
+
+                    // Not asked when another program already has the pad on its full report.
+                    if (toAsk && DualSenseReport.LacksTouch(buffer.AsSpan(0, read), wireless))
+                    {
+                        toAsk = false;
+                        AskForTouch(path);
+                    }
+
+                    // A cable plugged in while the wireless pad is read: the wired one takes over.
+                    if (Environment.TickCount64 >= nextSearch)
+                    {
+                        nextSearch = Environment.TickCount64 + (long)SearchInterval.TotalMilliseconds;
+                        if (Find() is { } found && DualSensePath.IsWired(found))
+                        {
+                            _log.Info(LogSources.Gamepad, "Gamepad gone", ("reason", "A wired gamepad is connected."));
+                            _report(null);
+                            return;
+                        }
                     }
                 }
             }
@@ -137,6 +168,22 @@ public sealed class DualSenseSource : IGamepadSource
             {
                 _log.Info(LogSources.Gamepad, "Gamepad gone", ("reason", exception.Message));
                 _report(null);
+            }
+        }
+
+        /// <summary>On a handle of its own: the request is synchronous, and the reading handle is overlapped.</summary>
+        private void AskForTouch(string path)
+        {
+            using var handle = NativeMethods.CreateFile(path, NativeMethods.GenericRead, NativeMethods.FileShareReadWrite, 0, NativeMethods.OpenExisting, 0, 0);
+            var request = new byte[DualSenseReport.FullReportRequestLength];
+            request[0] = DualSenseReport.FullReportRequestId;
+            if (!handle.IsInvalid && NativeMethods.HidGetFeature(handle, request, request.Length))
+            {
+                _log.Info(LogSources.Gamepad, "Wireless swipes on: the gamepad was switched to its full report");
+            }
+            else
+            {
+                _log.Warning(LogSources.Gamepad, "Wireless swipes: the gamepad could not be switched", ("error", new Win32Exception(Marshal.GetLastPInvokeError()).Message));
             }
         }
     }

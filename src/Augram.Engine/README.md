@@ -167,6 +167,7 @@ Logs: `capture` / `Drag trigger` (Info, a command takes it), `exec` / `Output pr
 `Hosting/GamepadWatch` has nothing to do with the hook: a pad's input cannot be suppressed, only listened to, so it has no part in the shadow, the capture machine or the anchor plans.
 
 - **Open only while needed**: an active command with a gamepad trigger used on this platform, or a recording. `EngineHost.MappingChanged` calls `Refresh`, which opens or closes the pad; `Stop` closes it.
+- **Wireless swipes** (`EngineHost.WirelessSwipes`, off by default): the source is told to switch a wireless pad to the report with its touchpad only while the setting is on, the engine is enabled, and a swipe is bound or a recording runs. A change reopens the source. Why so careful: some games lose the pad ([learnings 0009](../../docs/learnings/0009-dualsense-over-bluetooth.md)).
 - **Per report** `GamepadDetector` answers the trigger that just fired, if any. Only one that some command binds (`GamepadBindings`) is enqueued to the command executor, so playing a game logs nothing. `Enabled` false fires nothing.
 - **The target is the app in front** (`ExecutionRequest.AtForeground`), not the window under the pointer; resolution, own versions, Not in and exclusions are the executor's as for any trigger.
 - **`EngineHost.RecordGamepad`** hands the reports to a `GamepadRecorder` instead: one trigger reported, on the reader's thread, and nothing fires until the handle is disposed. Dispose it from another thread than the callback's.

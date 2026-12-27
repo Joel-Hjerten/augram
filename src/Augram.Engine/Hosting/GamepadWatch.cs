@@ -10,8 +10,8 @@ namespace Augram.Engine.Hosting;
 /// <summary>
 /// Gamepad triggers (plan 0016; Engine README "Gamepad triggers"): listens to the pad while an active command here has one, or
 /// while the editor records, and hands what fires to the command executor, which runs it on the app in front. Only a trigger
-/// some command binds is handed on. <see cref="Refresh"/> (start, a mapping change, a recording's start and end) opens and
-/// closes the source under a lock; the reports, on the source's thread, take none and read what it published.
+/// some command binds is handed on. <see cref="Refresh"/> (start, a mapping change, a recording's start and end, Enabled and
+/// wireless swipes turned on or off) opens and closes the source under a lock; the reports, on the source's thread, take none and read what it published.
 /// </summary>
 internal sealed class GamepadWatch : IDisposable
 {
@@ -23,14 +23,16 @@ internal sealed class GamepadWatch : IDisposable
     private readonly HostPlatform _platform;
     private readonly Func<MappingDocument> _mapping;
     private readonly Func<bool> _enabled;
+    private readonly Func<bool> _wirelessSwipes;
     private readonly CommandExecutor _executor;
     private readonly GamepadDetector _detector = new();
     private IReadOnlySet<Trigger.GamepadTrigger> _bindings = new HashSet<Trigger.GamepadTrigger>();
     private Recording? _recording;
     private IDisposable? _listening;
     private bool _running;
+    private bool _touch;
 
-    public GamepadWatch(EnginePorts ports, Func<MappingDocument> mapping, CommandExecutor executor, Func<bool> enabled)
+    public GamepadWatch(EnginePorts ports, Func<MappingDocument> mapping, CommandExecutor executor, Func<bool> enabled, Func<bool> wirelessSwipes)
     {
         _source = ports.Gamepad;
         _cursor = ports.CursorProbe;
@@ -40,6 +42,7 @@ internal sealed class GamepadWatch : IDisposable
         _mapping = mapping;
         _executor = executor;
         _enabled = enabled;
+        _wirelessSwipes = wirelessSwipes;
     }
 
     public void Start()
@@ -59,22 +62,26 @@ internal sealed class GamepadWatch : IDisposable
         {
             var bindings = _running ? GamepadBindings.Of(_mapping(), _platform) : new HashSet<Trigger.GamepadTrigger>();
             Volatile.Write(ref _bindings, bindings);
-            var needed = _running && (bindings.Count > 0 || Volatile.Read(ref _recording) is not null);
-            if (needed == (_listening is not null))
+            var recording = Volatile.Read(ref _recording) is not null;
+            var needed = _running && (bindings.Count > 0 || recording);
+            // Switching a wireless pad can take it from the game, so only while a swipe could fire or be recorded.
+            var touch = needed && _wirelessSwipes() && _enabled() && (recording || bindings.Any(trigger => trigger.Input is GamepadInput.Swipe));
+            if (needed == (_listening is not null) && touch == _touch)
             {
                 return;
             }
 
+            _touch = touch;
+            _listening?.Dispose();
+            _listening = null;
             if (needed)
             {
                 _detector.Reset();
-                _log.Info(LogSources.Gamepad, "Gamepad watched", ("triggers", bindings.Count));
-                _listening = _source.Listen(OnReport);
+                _log.Info(LogSources.Gamepad, "Gamepad watched", ("triggers", bindings.Count), ("wirelessSwipes", touch));
+                _listening = _source.Listen(OnReport, touch);
             }
             else
             {
-                _listening?.Dispose();
-                _listening = null;
                 _log.Info(LogSources.Gamepad, "Gamepad not watched");
             }
         }

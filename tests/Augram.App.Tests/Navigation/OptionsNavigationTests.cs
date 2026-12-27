@@ -42,7 +42,7 @@ public sealed class OptionsNavigationTests
     {
         var screens = Options().SubEntries!.ToDictionary(entry => entry.Key, entry => Assert.IsType<FormScreen>(entry.Screen!()));
 
-        Assert.Equal(["General"], Titles(screens[AppNavigation.OptionsGeneralKey]));
+        Assert.Equal(AppState.HasGamepad ? ["General", OptionsScreen.GamepadTitle] : ["General"], Titles(screens[AppNavigation.OptionsGeneralKey]));
         Assert.Equal(["Capture", "Recognition"], Titles(screens[AppNavigation.OptionsStrokesKey]));
         Assert.Equal([OptionsScreen.ThemeTitle, "Trail"], Titles(screens[AppNavigation.OptionsAppearanceKey]));
         Assert.Equal([OptionsSyncSection.Title, "Export and import"], Titles(screens[AppNavigation.OptionsSyncKey]));

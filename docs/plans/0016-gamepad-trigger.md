@@ -1,6 +1,6 @@
 # Plan 0016: a Gamepad trigger: DualSense swipes and button combinations fire commands
 
-Status: **BUILT as 0.24.0 (2026-12-27, PC session); Joel's first swipes work in the game the same day, the rest of the check is pending.** Origin: Joel, 2026-12-27: "we need to add gamepad as a new kind of input to trigger commands. And I usually want to use swipes on the trackpad… In some instances, I prefer to use a combination of, say, select or start key, maybe with a directional button or another face button." The case it is for: Alt+Tab in and out of a game (Trails of Cold Steel III, DS5 wired, Steam Input on) without the mouse. Augram's own Alt+Tab already works in that game; only the pad's input was missing. Nothing goes through Steam.
+Status: **BUILT as 0.24.0 (2026-12-27, PC session), wireless added as 0.25.0 the same day (its own section below, Joel's check pending); Joel's first swipes work in the game the same day, the rest of the check is pending.** Origin: Joel, 2026-12-27: "we need to add gamepad as a new kind of input to trigger commands. And I usually want to use swipes on the trackpad… In some instances, I prefer to use a combination of, say, select or start key, maybe with a directional button or another face button." The case it is for: Alt+Tab in and out of a game (Trails of Cold Steel III, DS5 wired, Steam Input on) without the mouse. Augram's own Alt+Tab already works in that game; only the pad's input was missing. Nothing goes through Steam.
 
 Joel asked whether the pad should be a trigger kind of its own or a second trigger on an existing command. Recommended and taken: a kind of its own, and one command per device.
 
@@ -20,7 +20,20 @@ A read-only, shared read of the wired DS5 (`VID_054C&PID_0CE6&MI_03`) from an or
 8. **Names:** stored by position (South, East, West, North, Create, Options, Home…) so another make of pad can use the same commands, shown with the DualSense's names (Cross, Circle, Square, Triangle, PS).
 9. **Platforms:** the trigger is stored and shown on both. macOS has no reader yet, so there it fires nothing.
 10. **Files:** config schema 11, sync format 19: a build before this one refuses a file with a Gamepad trigger. The Mac's sync pauses ("uses a newer Augram") until it has this version too. (0.24.1 raised the sync format to 20: a Global command's name is unique within its category, so the pad's Alt + Tab need not be "Alt + Tab (2)".)
-11. **Not in this plan:** **wireless swipes** (tried 2026-12-27: over Bluetooth the pad sends no finger positions until it is switched to another report, and that takes it away from DirectInput games; the routes are in [learnings 0009](../learnings/0009-dualsense-over-bluetooth.md)), turning the pad off, other pads, several pads at once (the first one found is read), the Edge's back buttons, auto-fire, sticks and trigger pressure, holding a Remap while a pad button is down, drawn gestures on the touchpad.
+11. **Not in this plan:** turning the pad off, other pads, several pads at once (the first one found is read), the Edge's back buttons, auto-fire, sticks and trigger pressure, holding a Remap while a pad button is down, drawn gestures on the touchpad.
+
+## Wireless (0.25.0)
+
+Joel, 2026-12-27, after trying the pad over Bluetooth: he does not want DSX; "having a simple setup in augram where I can modify things the way I like them could be a good thing". Measured first ([learnings 0009](../learnings/0009-dualsense-over-bluetooth.md)): the pad starts without its touchpad, and switching it to the report that has it took the pad away from Cold Steel III.
+
+12. **A wireless DualSense is read** as a wired one is. Without anything switched on, buttons, combinations and the touchpad's click work; swipes do not, since the pad does not send them.
+13. **Options › General › Gamepad › Wireless swipes, off by default,** with the warning in plain text beside it, not in a tooltip. On, Augram asks the pad once per connection for its full report. That is the one exception to decision 5: a request, still nothing that changes what the game is sent by Augram.
+14. **Asked only when it is of use:** the switch on, Augram enabled, and an active swipe command or a recording. A pad already on the full report (Steam Input switches it) is read as it is and not asked, so swipes work then with the switch off.
+15. **The cable comes first:** with both present the wired pad is read, also when it is plugged in later.
+16. **Turning the switch off does not bring the pad back** in a game that lost it; the pad must be turned off (PS for about 10 seconds) and on. The warning says so.
+17. **Wireless swipes in a DirectInput game** need something between the pad and the game: Steam Input (untested; the swipe would still be Augram's), or HidHide with a virtual pad. Not in this plan.
+
+**Joel's check, wireless:** (a) switch off, pad freshly turned on, in Cold Steel III: the pad works, and a button combination bound with Record fires; (b) switch on, at the desktop: swipe down fires; (c) the warning reads clearly; (d) plug the cable in: swipes work within a few seconds.
 
 ## Steps
 

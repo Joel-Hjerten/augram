@@ -9,6 +9,7 @@ using Augram.Core.Abstractions;
 using Augram.Core.Capture;
 using Augram.Core.Config;
 using Augram.Core.Diagnostics;
+using Augram.Core.Mapping;
 using Augram.Core.Steps.Hotkey;
 using Xunit;
 
@@ -34,6 +35,20 @@ public sealed class AppSettingsViewModelTests
         Assert.Equal(new RgbColor(1, 2, 3), current.Trail.Colour);
         Assert.Equal(80, current.Recognition.Threshold);
         Assert.Equal(4, engine.Settings.Version);
+    }
+
+    [Fact]
+    public void WirelessSwipes_AreOffUntilChosen_AndReachTheEngine()
+    {
+        using var engine = new EngineFixture(start: false);
+        using var link = new EngineSettingsLink(engine.Settings, new MappingStore(), engine.Host);
+        using var vm = Create(engine);
+        Assert.False(vm.WirelessSwipes);
+
+        vm.WirelessSwipes = true;
+
+        Assert.True(engine.Settings.Current.General.WirelessSwipes);
+        Assert.True(engine.Host.WirelessSwipes);
     }
 
     [Fact]

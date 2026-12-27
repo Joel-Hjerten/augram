@@ -69,6 +69,9 @@ public sealed class AppState : ObservableObject, IDisposable
     /// <summary>Only the macOS menu bar has a template icon to choose against; Windows trays are always in colour.</summary>
     public static bool CanChooseMenuBarIcon => RunningPlatform.Current == HostPlatform.MacOS;
 
+    /// <summary>Windows only: macOS has no gamepad reader yet (plan 0016), so Options has no Gamepad section there.</summary>
+    public static bool HasGamepad => RunningPlatform.Current == HostPlatform.Windows;
+
     public void Toggle() => Enabled = !Enabled;
 
     public void Dispose()

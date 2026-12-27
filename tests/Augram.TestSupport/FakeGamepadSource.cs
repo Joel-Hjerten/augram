@@ -16,9 +16,13 @@ public sealed class FakeGamepadSource : IGamepadSource
     /// <summary>How often the pad was opened.</summary>
     public int Listens { get; private set; }
 
-    public IDisposable Listen(Action<GamepadState?> report)
+    /// <summary>Whether the listener asked for a wireless pad's touchpad.</summary>
+    public bool WirelessTouch { get; private set; }
+
+    public IDisposable Listen(Action<GamepadState?> report, bool wirelessTouch)
     {
         Listens++;
+        WirelessTouch = wirelessTouch;
         Volatile.Write(ref _report, report);
         return new Listening(this);
     }

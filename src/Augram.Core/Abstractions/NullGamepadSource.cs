@@ -11,7 +11,7 @@ public sealed class NullGamepadSource : IGamepadSource, IDisposable
     {
     }
 
-    public IDisposable Listen(Action<GamepadState?> report) => this;
+    public IDisposable Listen(Action<GamepadState?> report, bool wirelessTouch) => this;
 
     public void Dispose()
     {
