@@ -30,7 +30,7 @@ Paths are under `src/Augram.App/` unless they start with a project. Test classes
 | Start at login | `Hosting/Startup/StartAtLoginLink` | `IStartupRegistration` (PlatformModule registers it) | `OneHomeHostingTests.OnlyStartAtLoginLinkTalksToTheStartupRegistration` |
 | The tray | `CompositionRoot` | `new AppTray(` | `OneHomeHostingTests.OnlyTheCompositionRootBuildsTheTray` |
 | Walk the tabs (tools) | `Navigation/NavigationRegistry.LeafKeys` | `.SubEntries` in `tools/` | `OneHomeHostingTests.ToolsWalkTheNavigationThroughTheRegistry` |
-| Hold a key for a time | `Augram.Core/Steps/KeyHold` (the editor's rows: `Components/Steps/HoldFields`) | the `"holdMs"` literal, or `KeyPress(` followed by `WaitOne(` before its `KeyRelease(` | `OneHomePlatformTests.AKeyIsHeldForATimeOnlyByKeyHold` |
+| Hold a key for a time | `Augram.Core/Steps/KeyHold` (the editor's rows: `Components/Steps/HoldField`) | the `"holdMs"` literal, or `KeyPress(` followed by `WaitOne(` before its `KeyRelease(` | `OneHomePlatformTests.AKeyIsHeldForATimeOnlyByKeyHold` |
 | Which platform this is | `Augram.Core/Abstractions/RunningPlatform` (Engine: `EnginePorts.Platform`) | `OperatingSystem.IsWindows/IsMacOS`, `RuntimeInformation.IsOSPlatform`; allowlisted where the OS, a library or the toolkit needs the real answer (13 entries, each with its reason) | `OneHomePlatformTests.PlatformChecksGoThroughRunningPlatform` |
 | A platform's name | `HostPlatformExtensions.DisplayName` | a `"Windows"` or `"macOS"` literal | `OneHomePlatformTests.OnlyHostPlatformExtensionsNamesAPlatform` |
 | A log source | `Augram.Core/Diagnostics/LogSources` | a string literal as a log call's or `LogEvent`'s source | `OneHomePlatformTests.LogSourcesAreNeverLiterals` |

@@ -6,7 +6,7 @@ Joel works on a **Windows 11 PC** and a **Mac**; both run Augram and sync throug
 
 ## 0. Right now
 
-**2026-12-27, latest: 0.26.0, [plan 0017](plans/0017-hold-time.md): a Hotkey or Media key step can hold its key down** (a switch, off by default, then milliseconds). ReShade missed most of the 1 ms F10 presses from a touchpad swipe in Cold Steel III. The cause was read from code and the log, not measured, so **Joel's check decides it** (the plan's last section). Open: Type text by keys, and the 1 to 5000 ms range. Schema 12, sync format 21: the Mac's sync pauses until it has 0.26.0.
+**2026-12-27, latest: 0.26.0, [plan 0017](plans/0017-hold-time.md): a Hotkey or Media key step can hold its key down** ("Key held for (ms)", a switch, off by default, and the number beside it since 0.26.1). ReShade missed most of the 1 ms F10 presses from a touchpad swipe in Cold Steel III. The cause was read from code and the log, not measured, so **Joel's check decides it** (the plan's last section). Not on Type text for now (Joel). Open: the 1 to 5000 ms range. Schema 12, sync format 21: the Mac's sync pauses until it has 0.26.0.
 
 **2026-12-27, later: 0.25.0 reads the DualSense wirelessly** ([plan 0016 "Wireless"](plans/0016-gamepad-trigger.md), Joel's check there is pending): buttons always, swipes and Mute with Options › General › Full wireless mode, off by default because Cold Steel III lost the pad when it was switched; commands that need it or the cable say "(wired only)" in the list, 0.25.1 (tested, [learnings 0009](learnings/0009-dualsense-over-bluetooth.md)).
 

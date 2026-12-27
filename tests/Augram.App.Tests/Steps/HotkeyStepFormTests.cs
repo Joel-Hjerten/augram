@@ -28,7 +28,7 @@ public sealed class HotkeyStepFormTests
         Assert.Equal("Ctrl+Win+Left", Box(form).DisplayText);
         Assert.Equal([true, false, false, true], Toggles(form));
         Assert.Equal("Left", KeyDropdown(form).SelectedItem);
-        Assert.Equal(["Keys", HotkeyStepForm.PerLayoutLabel, HoldFields.SwitchLabel, "Ctrl", "Alt", "Shift", "Win", "Key"], Labels(form));
+        Assert.Equal(["Keys", HotkeyStepForm.PerLayoutLabel, HoldField.Label, "Ctrl", "Alt", "Shift", "Win", "Key"], Labels(form));
         Assert.False(PerLayoutSwitch(form).IsChecked);
     }
 
@@ -42,7 +42,7 @@ public sealed class HotkeyStepFormTests
 
         PerLayoutSwitch(form).IsChecked = true;
 
-        Assert.Equal([HotkeyStepForm.PerLayoutLabel, "Swedish", "ABC", HotkeyStepForm.RowsNoteLabel, HoldFields.SwitchLabel, "Ctrl", "Alt", "Shift", "Win", "Key"], Labels(form));
+        Assert.Equal([HotkeyStepForm.PerLayoutLabel, "Swedish", "ABC", HotkeyStepForm.RowsNoteLabel, HoldField.Label, "Ctrl", "Alt", "Shift", "Win", "Key"], Labels(form));
         Assert.Equal(["Win+[", "Win+["], LayoutBoxes(form).Select(box => box.DisplayText));
         var seeded = new HotkeyStep(KeyModifiers.Meta, KeyCode.OpenBracket) { Layouts = new Dictionary<string, HotkeyBinding> { [FakeKeyboardLayouts.Swedish.Id] = new(KeyModifiers.Meta, KeyCode.OpenBracket), [FakeKeyboardLayouts.Abc.Id] = new(KeyModifiers.Meta, KeyCode.OpenBracket) } };
         Assert.Equal(seeded, Assert.Single(changes));
@@ -173,7 +173,7 @@ public sealed class HotkeyStepFormTests
     {
         var (form, _) = Show(ChromeBack, _ => { }, new FakeKeyboardLayouts(FakeKeyboardLayouts.Abc));
 
-        Assert.Equal([HotkeyStepForm.PerLayoutLabel, "ABC", FakeKeyboardLayouts.Swedish.Id, "", HotkeyStepForm.RowsNoteLabel, HoldFields.SwitchLabel, "Ctrl", "Alt", "Shift", "Win", "Key"], Labels(form));
+        Assert.Equal([HotkeyStepForm.PerLayoutLabel, "ABC", FakeKeyboardLayouts.Swedish.Id, "", HotkeyStepForm.RowsNoteLabel, HoldField.Label, "Ctrl", "Alt", "Shift", "Win", "Key"], Labels(form));
         Assert.Equal([HotkeyCaptureBox.EmptyText, "Alt+Win+8"], LayoutBoxes(form).Select(box => box.DisplayText));
         Assert.Equal<object?>(HotkeyStepForm.RemoveLabel, Assert.Single(RemoveButtons(form)).Content);
     }
@@ -187,7 +187,7 @@ public sealed class HotkeyStepFormTests
         Assert.Single(RemoveButtons(form)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
         Assert.Equal(new HotkeyStep(KeyModifiers.Meta, KeyCode.OpenBracket), Assert.Single(changes));
-        Assert.Equal([HotkeyStepForm.PerLayoutLabel, "ABC", HotkeyStepForm.RowsNoteLabel, HoldFields.SwitchLabel, "Ctrl", "Alt", "Shift", "Win", "Key"], Labels(form));
+        Assert.Equal([HotkeyStepForm.PerLayoutLabel, "ABC", HotkeyStepForm.RowsNoteLabel, HoldField.Label, "Ctrl", "Alt", "Shift", "Win", "Key"], Labels(form));
         Assert.True(PerLayoutSwitch(form).IsChecked);
     }
 
@@ -201,7 +201,7 @@ public sealed class HotkeyStepFormTests
         PerLayoutSwitch(form).IsChecked = false;
 
         Assert.Equal(new HotkeyStep(KeyModifiers.Meta, KeyCode.OpenBracket), Assert.Single(changes));
-        Assert.Equal(["Keys", HotkeyStepForm.PerLayoutLabel, HoldFields.SwitchLabel, "Ctrl", "Alt", "Shift", "Win", "Key"], Labels(form));
+        Assert.Equal(["Keys", HotkeyStepForm.PerLayoutLabel, HoldField.Label, "Ctrl", "Alt", "Shift", "Win", "Key"], Labels(form));
         Assert.Equal("Win+[", Box(form).DisplayText);
     }
 
@@ -391,7 +391,7 @@ public sealed class HotkeyStepFormTests
     /// <summary>The per-layout rows' fields, in row order: each carries its layout's id.</summary>
     private static HotkeyCaptureBox[] LayoutBoxes(Control form) => [.. Laid(form).GetVisualDescendants().OfType<HotkeyCaptureBox>().Where(box => box.LayoutId is not null)];
 
-    private static string[] Labels(Control form) => [.. Laid(form).GetVisualDescendants().OfType<FieldRow>().Where(row => row.IsVisible).Select(row => row.Label)];
+    private static string[] Labels(Control form) => [.. Laid(form).GetVisualDescendants().OfType<FieldRow>().Select(row => row.Label)];
 
     /// <summary>The form after a layout pass: a re-declared screen (the switch, Remove, a layout change) has its rows only once laid out.</summary>
     private static Control Laid(Control form)

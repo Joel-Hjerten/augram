@@ -11,8 +11,8 @@ using Xunit;
 
 namespace Augram.App.Tests.Steps;
 
-/// <summary>The hold time's switch and number (plan 0017), shared by the forms of the steps that tap a key.</summary>
-public sealed class HoldFieldsTests
+/// <summary>The hold time's row, a switch and a number (plan 0017), shared by the forms of the steps that tap a key.</summary>
+public sealed class HoldFieldTests
 {
     [AvaloniaTheory]
     [InlineData("hotkey")]
@@ -23,16 +23,16 @@ public sealed class HoldFieldsTests
         var changes = new List<IStep>();
         var form = Show(step, changes.Add);
         Assert.False(Switch(form).IsChecked);
-        Assert.False(Row(form, HoldFields.TimeLabel).IsVisible);
+        Assert.False(Time(form).IsEnabled);
         Assert.Empty(changes);
 
         Switch(form).IsChecked = true;
-        Assert.True(Row(form, HoldFields.TimeLabel).IsVisible);
+        Assert.True(Time(form).IsEnabled);
         Assert.Equal(KeyHold.StartMilliseconds, Time(form).Value);
 
         Time(form).Value = 80;
         Switch(form).IsChecked = false;
-        Assert.False(Row(form, HoldFields.TimeLabel).IsVisible);
+        Assert.False(Time(form).IsEnabled);
         Switch(form).IsChecked = true;
 
         Assert.Equal([50, 80, 0, 80], changes.Select(HoldOf));
@@ -69,9 +69,9 @@ public sealed class HoldFieldsTests
         return form;
     }
 
-    private static FieldRow Row(Control form, string label) => form.GetVisualDescendants().OfType<FieldRow>().Single(row => row.Label == label);
+    private static FieldRow Row(Control form) => form.GetVisualDescendants().OfType<FieldRow>().Single(row => row.Label == HoldField.Label);
 
-    private static CheckBox Switch(Control form) => (CheckBox)Row(form, HoldFields.SwitchLabel).Editor!;
+    private static CheckBox Switch(Control form) => (CheckBox)Row(form).Accessory!;
 
-    private static NumericUpDown Time(Control form) => (NumericUpDown)Row(form, HoldFields.TimeLabel).Editor!;
+    private static NumericUpDown Time(Control form) => (NumericUpDown)Row(form).Editor!;
 }

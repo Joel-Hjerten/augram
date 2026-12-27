@@ -23,7 +23,7 @@ A step that taps a key may keep it down for a while: `KeyHold`, used by Hotkey a
 - **`holdMs`** (schema 12): 1..5000 ms, written only when there is a hold; absent (or 0) = none, so every file from before reads and writes as it did. Out of range or not an integer is a `StepFormatException` naming `holdMs`. The step keeps it as `HoldMs`, and its summary ends with " · held 50 ms".
 - **`Tap`**: modifiers down, key down, the wait, key up, modifiers up in reverse. A refused press is not waited for; the keys come up whatever ends the wait: the time, a cancelled command (Augram stopping ends it at once) or an exception. A step without a hold never goes through it and presses as it always did.
 - **What waits** is the command executor's thread, as for a Delay step: the next command runs after it (the queue holds 8, oldest dropped); the hook, recognition and hold remaps go on. Never call it from the hook or the engine worker.
-- **Adding it to a step:** `int HoldMs { get; init; }`, `KeyHold.Read`/`Write`/`Summary`/`Logged`, `Tap` when it is set, and `HoldFields` in its form. Which steps have it, and why the others do not: [plan 0017](../../../docs/plans/0017-hold-time.md).
+- **Adding it to a step:** `int HoldMs { get; init; }`, `KeyHold.Read`/`Write`/`Summary`/`Logged`, `Tap` when it is set, and `HoldField` in its form. Which steps have it, and why the others do not: [plan 0017](../../../docs/plans/0017-hold-time.md).
 
 ## Shipped types
 
