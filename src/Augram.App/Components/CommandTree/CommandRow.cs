@@ -54,7 +54,7 @@ public sealed class CommandRow : ItemRow
     public static readonly StyledProperty<bool> RequiresWiredProperty =
         AvaloniaProperty.Register<CommandRow, bool>(nameof(RequiresWired));
 
-    public const string WiredTag = "(wired)";
+    public const string WiredTag = "(wired only)";
     public const string WiredTip = "Swipes and the Mute button require a wired controller, or Full wireless mode in Options › General.";
 
     public CommandItem? Item

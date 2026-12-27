@@ -75,7 +75,7 @@ public record CommandItem(
     /// <summary>The trigger as it reads on this platform (its own, the original, or the original converted); what the header's boxes show.</summary>
     public Trigger Trigger { get; init; } = Trigger.None;
 
-    /// <summary>The trigger only works on a wired gamepad (a swipe, Mute): the row says "(wired)" after the name (Joel, 2026-12-27).</summary>
+    /// <summary>The trigger only works on a wired gamepad (a swipe, Mute): the row says "(wired only)" after the name (Joel, 2026-12-27).</summary>
     public bool RequiresWired => Trigger is Trigger.GamepadTrigger { RequiresWired: true };
 
     /// <summary>How the trigger fires, for a wheel or a click trigger; null otherwise.</summary>

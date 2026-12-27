@@ -1691,7 +1691,7 @@
   <Style Selector="TextBlock.bench-note, TextBlock.bench-error">
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
-  <!-- "(wired)" after a command's name: a condition on it, so the warning colour, not the name's (Joel, 2026-12-27). -->
+  <!-- "(wired only)" after a command's name: a condition on it, so the warning colour, not the name's (Joel, 2026-12-27). -->
   <Style Selector="TextBlock.wired-tag">
     <Setter Property="Foreground" Value="{DynamicResource Text.Warn}" />
   </Style>

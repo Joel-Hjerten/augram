@@ -6,7 +6,7 @@ Joel works on a **Windows 11 PC** and a **Mac**; both run Augram and sync throug
 
 ## 0. Right now
 
-**2026-12-27, later: 0.25.0 reads the DualSense wirelessly** ([plan 0016 "Wireless"](plans/0016-gamepad-trigger.md), Joel's check there is pending): buttons always, swipes and Mute with Options › General › Full wireless mode, off by default because Cold Steel III lost the pad when it was switched; commands that need it or the cable say "(wired)" in the list, 0.25.1 (tested, [learnings 0009](learnings/0009-dualsense-over-bluetooth.md)).
+**2026-12-27, later: 0.25.0 reads the DualSense wirelessly** ([plan 0016 "Wireless"](plans/0016-gamepad-trigger.md), Joel's check there is pending): buttons always, swipes and Mute with Options › General › Full wireless mode, off by default because Cold Steel III lost the pad when it was switched; commands that need it or the cable say "(wired only)" in the list, 0.25.1 (tested, [learnings 0009](learnings/0009-dualsense-over-bluetooth.md)).
 
 **2026-12-27: [plan 0016](plans/0016-gamepad-trigger.md) built as 0.24.0 on the PC; Joel's check is pending** (the plan's last section). A Gamepad trigger: DualSense touchpad swipes and button combinations, wired, Windows only, listen-only. Swipes work in and out of the game on the cable (Joel, the same day): if some are missed or fire by themselves, tune `GamepadDetector`'s distance and time. Schema 11 and sync format 20 (0.24.1: a Global command's name is unique within its category, no longer in all of Global): the Mac's sync pauses until it has 0.24.1.
 

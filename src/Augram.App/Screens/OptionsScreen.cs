@@ -32,7 +32,7 @@ public static class OptionsScreen
     public const string GamepadTitle = "Gamepad";
     public const string FullWirelessModeLabel = "Full wireless mode";
     public const string FullWirelessModeHelp =
-        "Makes swipes and the Mute button work while a DualSense is connected over Bluetooth. Commands that need this, or a cable, say (wired) in the list. All other buttons work either way.";
+        "Makes swipes and the Mute button work while a DualSense is connected over Bluetooth. Commands that need this, or a cable, say (wired only) in the list. All other buttons work either way.";
     public const string FullWirelessModeWarningLabel = "Warning";
     public const string FullWirelessModeWarning =
         "Some games stop responding to a wireless controller while this is on; Trails of Cold Steel III does. To get it back: turn this off, hold PS for about 10 seconds until the light goes out, then press PS.";
