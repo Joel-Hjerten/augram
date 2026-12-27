@@ -7,7 +7,7 @@ A gamepad's input as commands see it (plan 0016): pure, no device. The reader is
 | `GamepadButtons` (+ extensions) | The buttons, stored by position (South, Home), shown with the DualSense's names (`Label`: Cross, PS), in `DisplayOrder`. |
 | `GamepadInput` | What fires a trigger: `Press(button)` or `Swipe(direction, fingers)`; `All` is what the editor offers. |
 | `GamepadState`, `GamepadTouch` | One report: buttons down, two touch points on a 1920 × 1080 pad. |
-| `DualSenseReport` | The USB report's bytes to a `GamepadState`. The one place that knows the layout. |
+| `DualSenseReport` | The USB report's bytes to a `GamepadState`. The one place that knows the layout. Not for the Bluetooth report, which has the same id in another order and no touch points: [learnings 0009](../../../docs/learnings/0009-dualsense-over-bluetooth.md). |
 | `GamepadDetector` | Reports to fired triggers: the rules for a press's held set and for what counts as a swipe. |
 | `GamepadRecorder` | Record in the editor: one trigger, a combination taken at the first release. |
 | `GamepadBindings` | The triggers in use on a platform; what decides whether a pad is opened at all. |

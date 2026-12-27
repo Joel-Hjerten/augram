@@ -4,8 +4,9 @@ namespace Augram.Core.Gamepad;
 /// Reads the DualSense's USB input report (plan 0016; 64 bytes, id 0x01), pure bytes so any platform's reader can use it. The
 /// layout is the one Linux's <c>hid-playstation.c</c> documents (<c>struct dualsense_input_report</c>), checked against Joel's
 /// wired pad on 2026-12-27: byte 8 the D-pad (low nibble, 0 up and clockwise, 8 none) and the face buttons, 9 the shoulders,
-/// sticks, Create and Options, 10 PS, touchpad and mute; 5 and 6 how far L2 and R2 are pulled; 33 and 37 the touch points, four bytes each. Bluetooth has another
-/// report (0x31) and is not read.
+/// sticks, Create and Options, 10 PS, touchpad and mute; 5 and 6 how far L2 and R2 are pulled; 33 and 37 the touch points, four bytes each. Bluetooth is not
+/// read: it starts with a report of the same id in another order and without the touch points
+/// (<c>docs/learnings/0009-dualsense-over-bluetooth.md</c>), so tell the two apart by the device path.
 /// </summary>
 public static class DualSenseReport
 {

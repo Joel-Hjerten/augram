@@ -6,7 +6,7 @@ Joel works on a **Windows 11 PC** and a **Mac**; both run Augram and sync throug
 
 ## 0. Right now
 
-**2026-12-27: [plan 0016](plans/0016-gamepad-trigger.md) built as 0.24.0 on the PC; Joel's check is pending** (the plan's last section). A Gamepad trigger: DualSense touchpad swipes and button combinations, wired, Windows only, listen-only. Swipes work in and out of the game (Joel, the same day): if some are missed or fire by themselves, tune `GamepadDetector`'s distance and time. Schema 11 and sync format 20 (0.24.1: a Global command's name is unique within its category, no longer in all of Global): the Mac's sync pauses until it has 0.24.1.
+**2026-12-27: [plan 0016](plans/0016-gamepad-trigger.md) built as 0.24.0 on the PC; Joel's check is pending** (the plan's last section). A Gamepad trigger: DualSense touchpad swipes and button combinations, wired, Windows only, listen-only. Swipes work in and out of the game on the cable, not over Bluetooth (Joel, the same day; [learnings 0009](learnings/0009-dualsense-over-bluetooth.md) before touching that): if some are missed or fire by themselves, tune `GamepadDetector`'s distance and time. Schema 11 and sync format 20 (0.24.1: a Global command's name is unique within its category, no longer in all of Global): the Mac's sync pauses until it has 0.24.1.
 
 **2026-11-13: [plan 0015](plans/0015-button-drag-trigger.md) built as 0.22.0, checked by Joel on the Mac; the PC check is pending.** A Drag trigger: a held-back button's drag (Right in Photoshop) played as a Remap (Left with Space held, the pan), its click still replayed so the context menu opens. Needs a held key on Remap button outputs.
 

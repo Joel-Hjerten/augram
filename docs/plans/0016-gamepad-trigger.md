@@ -20,7 +20,7 @@ A read-only, shared read of the wired DS5 (`VID_054C&PID_0CE6&MI_03`) from an or
 8. **Names:** stored by position (South, East, West, North, Create, Options, Home…) so another make of pad can use the same commands, shown with the DualSense's names (Cross, Circle, Square, Triangle, PS).
 9. **Platforms:** the trigger is stored and shown on both. macOS has no reader yet, so there it fires nothing.
 10. **Files:** config schema 11, sync format 19: a build before this one refuses a file with a Gamepad trigger. The Mac's sync pauses ("uses a newer Augram") until it has this version too. (0.24.1 raised the sync format to 20: a Global command's name is unique within its category, so the pad's Alt + Tab need not be "Alt + Tab (2)".)
-11. **Not in this plan:** Bluetooth (the touchpad is in another report, 0x31, and the pad must first be asked for it), turning the pad off, other pads, several pads at once (the first one found is read), the Edge's back buttons, auto-fire, sticks and trigger pressure, holding a Remap while a pad button is down, drawn gestures on the touchpad.
+11. **Not in this plan:** **wireless swipes** (tried 2026-12-27: over Bluetooth the pad sends no finger positions until it is switched to another report, and that takes it away from DirectInput games; the routes are in [learnings 0009](../learnings/0009-dualsense-over-bluetooth.md)), turning the pad off, other pads, several pads at once (the first one found is read), the Edge's back buttons, auto-fire, sticks and trigger pressure, holding a Remap while a pad button is down, drawn gestures on the touchpad.
 
 ## Steps
 
