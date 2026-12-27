@@ -16,16 +16,25 @@ public static class InputSimulation
 
     /// <summary>
     /// <paramref name="keys"/> pressed in order, <paramref name="action"/>, the keys released in reverse; the worst result of
-    /// all of it. Every key is pressed and released whatever an earlier injection answered.
+    /// all of it. Every key is pressed and released whatever an earlier injection answered, and released when one throws.
     /// </summary>
     public static SimulationResult WithModifiersHeld(this IInputSimulator simulator, IReadOnlyList<KeyCode> keys, Func<SimulationResult> action)
     {
         ArgumentNullException.ThrowIfNull(simulator);
         ArgumentNullException.ThrowIfNull(keys);
         ArgumentNullException.ThrowIfNull(action);
-        var result = simulator.PressKeys(keys);
-        result = Worst(result, action());
-        return Worst(result, simulator.ReleaseKeys(keys));
+        var result = SimulationResult.Success;
+        try
+        {
+            result = simulator.PressKeys(keys);
+            result = Worst(result, action());
+        }
+        finally
+        {
+            result = Worst(result, simulator.ReleaseKeys(keys));
+        }
+
+        return result;
     }
 
     /// <summary><paramref name="keys"/> pressed in order; the worst result. The first half of <see cref="WithModifiersHeld"/>, for a hold whose release comes later (a hold remap's key output).</summary>

@@ -63,6 +63,14 @@ public sealed partial class OneHomePlatformTests
             new Allowed("src/Augram.Core/Steps/Scroll/ScrollExecutor.cs", "leftover, fold later: stops at the first failed press and names the key in the failure (A19), which InputSimulation does not"));
 
     [Fact]
+    public void AKeyIsHeldForATimeOnlyByKeyHold()
+        => AssertOnlyIn(
+            TimedPress(),
+            AllCode,
+            "Use Core/Steps/KeyHold (Read, Write, Summary, Tap) for a step's hold time instead of a second holdMs or a press, wait and release of its own (plan 0017).",
+            new Allowed("src/Augram.Core/Steps/KeyHold.cs", "the home"));
+
+    [Fact]
     public void ProjectsReferenceOnlyWhatTheLayeringAllows()
     {
         // ADR-0002 Â§1: Core references no Augram project and no UI toolkit; Engine, the Platform adapters, sync and import only Core;
@@ -80,6 +88,10 @@ public sealed partial class OneHomePlatformTests
 
     private static IEnumerable<string> Forbidden(Assembly assembly, Func<string, bool> forbidden)
         => assembly.GetReferencedAssemblies().Select(reference => reference.Name!).Where(forbidden).Select(name => $"{assembly.GetName().Name} -> {name}");
+
+    // The parameter's name, or a wait after a key press and before its release.
+    [GeneratedRegex(@"""holdMs""|\bKeyPress\((?:(?!\bKeyRelease\()[\s\S])*?\bWaitOne\(")]
+    private static partial Regex TimedPress();
 
     [GeneratedRegex(@"\bOperatingSystem\.Is(?:Windows|MacOS|Linux)\b|\bRuntimeInformation\.IsOSPlatform\b")]
     private static partial Regex OperatingSystemCheck();

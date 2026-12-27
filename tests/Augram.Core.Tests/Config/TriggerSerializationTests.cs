@@ -113,7 +113,7 @@ public sealed class TriggerSerializationTests : IDisposable
     }
 
     /// <summary>
-    /// An older build (schema 10) cannot read a schema 11 file: it loads the newest backup it can read and saves over the newer
+    /// An older build (schema 11) cannot read a schema 12 file: it loads the newest backup it can read and saves over the newer
     /// file at its first change. The newer build then says where the newer file went instead of quietly losing what it held.
     /// </summary>
     [Fact]
@@ -123,14 +123,14 @@ public sealed class TriggerSerializationTests : IDisposable
         store.Save(new ConfigDocument());
         store.Save(new ConfigDocument());
         var current = File.ReadAllText(store.Location);
-        var older = current.Replace("\"schemaVersion\": 11", "\"schemaVersion\": 10", StringComparison.Ordinal);
+        var older = current.Replace("\"schemaVersion\": 12", "\"schemaVersion\": 11", StringComparison.Ordinal);
         File.Copy(store.Location, Path.Combine(store.Backups.Folder, "augram-20261009-130000.json"));
         File.WriteAllText(store.Location, older);
 
         store.Load();
 
         var notice = Assert.Single(_notices);
-        Assert.Contains("saved by an older Augram (schema 10) over a newer one (schema 11)", notice, StringComparison.Ordinal);
+        Assert.Contains("saved by an older Augram (schema 11) over a newer one (schema 12)", notice, StringComparison.Ordinal);
         Assert.Contains("augram-20261009-130000.json", notice, StringComparison.Ordinal);
     }
 }

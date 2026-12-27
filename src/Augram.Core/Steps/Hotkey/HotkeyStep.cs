@@ -13,7 +13,8 @@ namespace Augram.Core.Steps.Hotkey;
 /// what was authored, and the other platform runs <see cref="HotkeyConversion"/>'s best guess.
 /// <see cref="Layouts"/> (plan 0011) holds one shortcut per keyboard layout, keyed by the platform's layout id; the
 /// main shortcut (<see cref="Main"/>) is the fallback for every layout without its own, and <see cref="ForLayout"/>
-/// picks. Two steps are equal when their main shortcut and their layout maps hold the same entries.
+/// picks. <see cref="HoldMs"/> is how long the key stays down, whichever shortcut runs. Two steps are equal when their main
+/// shortcut, their hold and their layout maps hold the same entries.
 /// </summary>
 public sealed record HotkeyStep(KeyModifiers Modifiers, KeyCode Key, KeyModifiers RightHand = KeyModifiers.None) : IStep
 {
@@ -34,6 +35,9 @@ public sealed record HotkeyStep(KeyModifiers Modifiers, KeyCode Key, KeyModifier
     /// </summary>
     public IReadOnlyDictionary<string, HotkeyBinding> Layouts { get; init; } = NoLayouts;
 
+    /// <summary>How long the key stays down, in milliseconds (<see cref="KeyHold"/>); <see cref="KeyHold.None"/>, the default, releases it at once.</summary>
+    public int HoldMs { get; init; }
+
     public IStepType Type => HotkeyStepType.Instance;
 
     public bool IsSet => Key != KeyCode.None;
@@ -49,12 +53,12 @@ public sealed record HotkeyStep(KeyModifiers Modifiers, KeyCode Key, KeyModifier
     /// (<see cref="HasLayouts"/>): the active layout's shortcut (<see cref="ForLayout"/> of <see cref="HotkeyText.Layouts"/>'
     /// <c>Active</c>, as the executor picks; the main one for a layout without a row or when the port cannot say), named by
     /// that layout, plus " · per layout" (Joel, 2026-10-13, third round: the stored main shortcut is the row of the layout active
-    /// at the last edit, and under the other layout that key reads as a shortcut never captured).
+    /// at the last edit, and under the other layout that key reads as a shortcut never captured). A held key adds " · held 50 ms".
     /// </summary>
-    public string Summary => HasLayouts ? WithSuffix(ActiveSummary(null)) : Main.Summary;
+    public string Summary => WithSuffix(HasLayouts ? ActiveSummary(null) : Main.Summary);
 
     /// <summary>"Win+D" on Windows, "Cmd+D" on macOS: the same Meta modifier under that keyboard's name; with layout shortcuts the active layout's, as <see cref="Summary"/>.</summary>
-    public string SummaryOn(HostPlatform platform) => HasLayouts ? WithSuffix(ActiveSummary(platform)) : Main.SummaryOn(platform);
+    public string SummaryOn(HostPlatform platform) => WithSuffix(HasLayouts ? ActiveSummary(platform) : Main.SummaryOn(platform));
 
     /// <summary>The shortcut the active layout runs, in its own key names (one read of the port's <c>Active</c>).</summary>
     private string ActiveSummary(HostPlatform? platform)
@@ -99,7 +103,7 @@ public sealed record HotkeyStep(KeyModifiers Modifiers, KeyCode Key, KeyModifier
             return true;
         }
 
-        if (Modifiers != other.Modifiers || Key != other.Key || RightHand != other.RightHand || Layouts.Count != other.Layouts.Count)
+        if (Modifiers != other.Modifiers || Key != other.Key || RightHand != other.RightHand || HoldMs != other.HoldMs || Layouts.Count != other.Layouts.Count)
         {
             return false;
         }
@@ -123,8 +127,8 @@ public sealed record HotkeyStep(KeyModifiers Modifiers, KeyCode Key, KeyModifier
             layouts ^= HashCode.Combine(StringComparer.Ordinal.GetHashCode(id), binding);
         }
 
-        return HashCode.Combine(Modifiers, Key, RightHand, Layouts.Count, layouts);
+        return HashCode.Combine(Modifiers, Key, RightHand, HoldMs, Layouts.Count, layouts);
     }
 
-    private string WithSuffix(string summary) => HasLayouts ? summary + PerLayoutSuffix : summary;
+    private string WithSuffix(string summary) => KeyHold.Summary(HasLayouts ? summary + PerLayoutSuffix : summary, HoldMs);
 }

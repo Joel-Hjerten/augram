@@ -5,7 +5,7 @@ using Avalonia.Controls;
 
 namespace Augram.App.Components.Steps.MediaKey;
 
-/// <summary>The Media key step's form (F5): one dropdown over <see cref="MediaKeyKind"/>, labelled by the step summaries; an edit that changes nothing emits nothing.</summary>
+/// <summary>The Media key step's form (F5): one dropdown over <see cref="MediaKeyKind"/>, labelled by the step summaries, and the hold time (<see cref="HoldFields"/>); an edit that changes nothing emits nothing.</summary>
 public sealed class MediaKeyStepForm : IStepForm
 {
     private static readonly IReadOnlyList<Choice<MediaKeyKind>> Keys =
@@ -24,8 +24,9 @@ public sealed class MediaKeyStepForm : IStepForm
                 new DropdownField<MediaKeyKind>(
                     "Key",
                     Keys,
-                    form.Bind(() => form.Current.Key, key => form.Emit(new MediaKeyStep(key))),
+                    form.Bind(() => form.Current.Key, key => form.Emit(form.Current with { Key = key })),
                     "Tapped once; the same key on every platform."),
+                .. new HoldFields().Declare(form, () => form.Current.HoldMs, ms => form.Emit(form.Current with { HoldMs = ms })),
             ]),
         ]);
         return new SectionForm.SectionForm { Screen = screen };

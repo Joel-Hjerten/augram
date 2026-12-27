@@ -59,7 +59,7 @@ public sealed class StepFormStateTests
         Assert.Equal(new MediaKeyStep(MediaKeyKind.VolumeMute), Assert.Single(changes));
     }
 
-    /// <summary>The one field of a one-field step form, as declared.</summary>
+    /// <summary>The first field of a step form, as declared (the Media key form has the hold time's rows after it).</summary>
     private static Field Field(IStep step, Action<IStep> changed)
-        => ((Augram.App.Components.SectionForm.SectionForm)StepFormRegistry.Default.Build(step, changed)).Screen!.Sections.Single().Fields.Single();
+        => ((Augram.App.Components.SectionForm.SectionForm)StepFormRegistry.Default.Build(step, changed)).Screen!.Sections.Single().Fields[0];
 }

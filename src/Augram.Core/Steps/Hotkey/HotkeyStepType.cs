@@ -11,7 +11,8 @@ namespace Augram.Core.Steps.Hotkey;
 /// none), <c>rightHand</c> the same way for those pressed with the right-hand key (written only when
 /// there are any; read cut down to <c>modifiers</c>), and the key as a <see cref="KeyCode"/> name; all
 /// default when absent. <c>layouts</c> (plan 0011) is an object keyed by layout id, each value a hotkey in the same
-/// three members, written only when the step has at least one. The default instance is <see cref="HotkeyStep.Unset"/>,
+/// three members, written only when the step has at least one. <c>holdMs</c> (schema 12) is the hold time
+/// (<see cref="KeyHold"/>), written only when there is one. The default instance is <see cref="HotkeyStep.Unset"/>,
 /// which runs as Skipped "no key set".
 /// </summary>
 public sealed class HotkeyStepType : IStepType
@@ -38,7 +39,7 @@ public sealed class HotkeyStepType : IStepType
 
     public bool IsPlatformNeutral => false;
 
-    /// <summary>Ctrl ↔ Cmd, Alt ↔ Option and the exception table (<see cref="HotkeyConversion"/>); the layout shortcuts are dropped (plan 0011 decision 5).</summary>
+    /// <summary>Ctrl ↔ Cmd, Alt ↔ Option and the exception table (<see cref="HotkeyConversion"/>); the layout shortcuts are dropped (plan 0011 decision 5), the hold time stays.</summary>
     public StepConversion Convert(IStep step, HostPlatform from, HostPlatform to)
         => HotkeyConversion.Convert(StepParameters.Expect<HotkeyStep>(step, this), from, to);
 
@@ -48,7 +49,11 @@ public sealed class HotkeyStepType : IStepType
     {
         ArgumentNullException.ThrowIfNull(parameters);
         var main = ReadBinding(parameters);
-        return new HotkeyStep(main.Modifiers, main.Key, main.RightHand) { Layouts = ReadLayouts(parameters) }.Normalized();
+        return new HotkeyStep(main.Modifiers, main.Key, main.RightHand)
+        {
+            Layouts = ReadLayouts(parameters),
+            HoldMs = KeyHold.Read(parameters),
+        }.Normalized();
     }
 
     public JsonObject Write(IStep step)
@@ -66,6 +71,7 @@ public sealed class HotkeyStepType : IStepType
             parameters[LayoutsMember] = layouts;
         }
 
+        KeyHold.Write(parameters, hotkey.HoldMs);
         return parameters;
     }
 

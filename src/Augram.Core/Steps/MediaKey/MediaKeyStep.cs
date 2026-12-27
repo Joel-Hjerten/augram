@@ -5,7 +5,12 @@ public sealed record MediaKeyStep(MediaKeyKind Key) : IStep
 {
     public IStepType Type => MediaKeyStepType.Instance;
 
-    public string Summary => Key switch
+    /// <summary>How long the key stays down, in milliseconds (<see cref="KeyHold"/>); <see cref="KeyHold.None"/>, the default, releases it at once.</summary>
+    public int HoldMs { get; init; }
+
+    public string Summary => KeyHold.Summary(KeyName, HoldMs);
+
+    private string KeyName => Key switch
     {
         MediaKeyKind.VolumeUp => "Volume up",
         MediaKeyKind.VolumeDown => "Volume down",

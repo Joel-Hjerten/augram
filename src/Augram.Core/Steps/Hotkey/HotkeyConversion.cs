@@ -10,6 +10,7 @@ namespace Augram.Core.Steps.Hotkey;
 /// version". A combination the rules leave as it was (a bare key, Shift+F5, Ctrl+Tab) is unchanged. Only the main shortcut
 /// converts: the layout shortcuts are dropped (plan 0011 decision 5), since the other platform's layouts have other ids and
 /// are authored there; a step whose main shortcut the rules leave alone still converts when it had layout shortcuts to drop.
+/// The hold time (<see cref="HotkeyStep.HoldMs"/>) stays: it is about the program that reads the key, not the keyboard.
 /// </summary>
 internal static class HotkeyConversion
 {
@@ -55,7 +56,7 @@ internal static class HotkeyConversion
         var exceptions = from == HostPlatform.Windows ? WindowsToMac : MacToWindows;
         if (exceptions.TryGetValue((source.Modifiers, source.Key), out var mapped))
         {
-            return Result(step, new HotkeyStep(mapped.Item1, mapped.Item2));
+            return Result(step, new HotkeyStep(mapped.Item1, mapped.Item2) { HoldMs = source.HoldMs });
         }
 
         if (SwapModifiers(source.Modifiers, from, out var needs) is not { } modifiers)

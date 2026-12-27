@@ -31,11 +31,12 @@ public static class ConfigMigrations
     {
         switch (version)
         {
-            case 1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10:
-                // 1 → 2 up to 10 → 11 change no node: every member each bump added is optional and its absence means what the older
+            case 1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11:
+                // 1 → 2 up to 11 → 12 change no node: every member each bump added is optional and its absence means what the older
                 // version meant (a schema 5 notIn names no Per command entry, so MappingRules drops it on load, plan 0004 decision
                 // 6; a schema 7 Hotkey step has no layouts, plan 0011; a schema 8 file has no While holding entries, plan 0012; a
-                // schema 9 file has no drag trigger and no held key, plan 0015; a schema 10 file has no gamepad trigger, plan 0016). Each bump exists so an older build refuses the newer file.
+                // schema 9 file has no drag trigger and no held key, plan 0015; a schema 10 file has no gamepad trigger, plan 0016; a schema 11 step
+                // has no hold time, so its key is released at once, plan 0017). Each bump exists so an older build refuses the newer file.
                 // What each added: Config/README.md, "Schema history".
                 break;
             default:

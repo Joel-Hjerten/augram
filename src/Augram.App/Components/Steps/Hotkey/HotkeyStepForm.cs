@@ -21,7 +21,8 @@ namespace Augram.App.Components.Steps.Hotkey;
 /// earlier in this form (Joel, 2026-10-13, second round: off then on must not lose a captured row), and after any row edit the main shortcut is
 /// the active layout's row when that is set, else the first set row in display order (so the step list, the summary and the
 /// other platform's conversion show the active layout's shortcut). Off keeps the main shortcut and drops every row in one
-/// edit. Then the hand editor: four modifier toggles, each with an "R" toggle for its right-hand key (<see cref="ModifierToggle"/>),
+/// edit. Under them the hold time (<see cref="HoldFields"/>), one for every layout's shortcut.
+/// Then the hand editor: four modifier toggles, each with an "R" toggle for its right-hand key (<see cref="ModifierToggle"/>),
 /// and a key dropdown over every <see cref="KeyCode"/> labelled by <see cref="HotkeyText"/>; with the switch off it edits the
 /// main shortcut, with it on the row the main shortcut is derived from (the active layout's when listed, else the first listed),
 /// so the main follows. Every edit, from any field, emits one new <see cref="HotkeyStep"/> through one
@@ -74,6 +75,7 @@ public sealed class HotkeyStepForm : IStepForm
         var state = StepParameters.Expect<HotkeyStep>(current, HotkeyStepType.Instance).Normalized();
         var perLayout = state.HasLayouts;
         var shown = Fingerprint(Layouts(host));
+        var hold = new HoldFields();
 
         // The rows the switch dropped when it went off, brought back when it goes on again (Joel, 2026-10-13, second round:
         // off then on re-seeded every row from the main shortcut, so the ABC row lost its capture). Per form instance, for the
@@ -193,6 +195,8 @@ public sealed class HotkeyStepForm : IStepForm
                 })));
                 hotkey.Add(new NoteField(RowsNoteLabel, RowsNote));
             }
+
+            hotkey.AddRange(hold.Declare(form, () => form.Current.HoldMs, ms => form.Emit(form.Current with { HoldMs = ms })));
 
             Func<Control> Modifier(KeyModifiers flag) => HotkeyChoices.ModifierToggle(
                 flag,
